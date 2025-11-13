@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Календарь занятости — Управление бронированиями</title>
+    <meta name="description" content="Просматривайте занятость квартиры и управляйте бронированиями в удобном календаре.">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Календарь занятости — Управление бронированиями">
+    <meta property="og:description" content="Следите за бронированиями и доступностью квартиры для посуточной аренды.">
+    <meta property="og:image" content="og-image.png">
+    <link rel="stylesheet" href="styles.css">
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebPage",
+      "name": "Календарь занятости",
+      "description": "Календарь занятости квартиры для владельца.",
+      "url": "https://example.com/calendar.html",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Суточная аренда квартир",
+        "url": "https://example.com/"
+      }
+    }
+    </script>
+</head>
+<body>
+    <header>
+        <!-- Навигация будет сгенерирована через navigation.js -->
+    </header>
+
+    <main>
+        <section class="calendar-section">
+            <div class="container">
+                <h2 style="color: var(--primary-color); font-weight: 700; margin-bottom: 2rem; font-size: 2rem;" id="calendarTitle">Календарь занятости</h2>
+                <div id="listingInfo"></div>
+                <div id="availabilityCalendar"></div>
+                
+                <!-- Форма бронирования (показывается только для не-владельцев) -->
+                <div id="bookingFormContainer" style="display: none; margin-top: 2rem; padding: 2rem; background: var(--bg-secondary); border-radius: 12px; border: 1px solid var(--border-color); box-shadow: var(--shadow-md);">
+                    <h3 style="color: var(--primary-color); font-weight: 600; margin-bottom: 1.5rem; font-size: 1.5rem;">Забронировать квартиру</h3>
+                    <form id="bookingForm" style="display: flex; flex-direction: column; gap: 1.5rem;">
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem;">
+                            <div>
+                                <label for="checkIn" style="display: block; margin-bottom: 0.5rem; color: var(--text-primary); font-weight: 500;">Дата заезда *</label>
+                                <input type="date" id="checkIn" name="checkIn" required style="width: 100%; padding: 0.75rem; border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-primary); color: var(--text-primary); font-size: 1rem;">
+                            </div>
+                            <div>
+                                <label for="checkOut" style="display: block; margin-bottom: 0.5rem; color: var(--text-primary); font-weight: 500;">Дата выезда *</label>
+                                <input type="date" id="checkOut" name="checkOut" required style="width: 100%; padding: 0.75rem; border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-primary); color: var(--text-primary); font-size: 1rem;">
+                            </div>
+                            <div>
+                                <label for="guests" style="display: block; margin-bottom: 0.5rem; color: var(--text-primary); font-weight: 500;">Количество гостей *</label>
+                                <input type="number" id="guests" name="guests" min="1" value="1" required style="width: 100%; padding: 0.75rem; border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-primary); color: var(--text-primary); font-size: 1rem;">
+                            </div>
+                        </div>
+                        <div>
+                            <label for="paymentMethod" style="display: block; margin-bottom: 0.5rem; color: var(--text-primary); font-weight: 500;">Способ оплаты *</label>
+                            <select id="paymentMethod" name="paymentMethod" required style="width: 100%; padding: 0.75rem; border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-primary); color: var(--text-primary); font-size: 1rem;">
+                                <option value="">Выберите способ оплаты</option>
+                                <option value="card">Банковская карта</option>
+                                <option value="cash">Наличные</option>
+                                <option value="transfer">Банковский перевод</option>
+                            </select>
+                        </div>
+                        <div id="priceInfo" style="padding: 1rem; background: var(--bg-primary); border-radius: 8px; border: 1px solid var(--border-color);">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                                <span style="color: var(--text-secondary);">Количество ночей:</span>
+                                <span id="nightsCount" style="color: var(--text-primary); font-weight: 600;">-</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                                <span style="color: var(--text-secondary);">Цена за ночь:</span>
+                                <span id="pricePerNight" style="color: var(--text-primary); font-weight: 600;">-</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; padding-top: 0.75rem; border-top: 2px solid var(--border-color); margin-top: 0.5rem;">
+                                <span style="color: var(--text-primary); font-weight: 600; font-size: 1.1rem;">Итого:</span>
+                                <span id="totalPrice" style="color: var(--primary-color); font-weight: 700; font-size: 1.25rem;">-</span>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary" style="width: 100%; padding: 1rem; font-size: 1.1rem; font-weight: 600;">Забронировать</button>
+                    </form>
+                </div>
+                
+                <div class="calendar-legend" style="margin-top: 2rem; padding: 1.25rem; background: var(--bg-secondary); border-radius: 8px; border: 1px solid var(--border-color); box-shadow: var(--shadow-sm);">
+                    <h3 style="color: var(--primary-color); font-weight: 600; margin-bottom: 1rem;">Легенда:</h3>
+                    <div style="display: flex; gap: 2rem; margin-top: 1rem; flex-wrap: wrap;">
+                        <div style="display: flex; align-items: center; gap: 0.75rem;">
+                            <div style="width: 30px; height: 30px; background: #dcfce7; border: 1px solid var(--border-color); border-radius: 4px;"></div>
+                            <span style="color: var(--text-primary);">Доступно</span>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 0.75rem;">
+                            <div style="width: 30px; height: 30px; background: #fee2e2; border: 1px solid var(--border-color); border-radius: 4px;"></div>
+                            <span style="color: var(--text-primary);">Занято</span>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 0.75rem;">
+                            <div style="width: 30px; height: 30px; background: #dbeafe; border: 1px solid var(--border-color); border-radius: 4px;"></div>
+                            <span style="color: var(--text-primary);">Выбранный период</span>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 0.75rem;">
+                            <div style="width: 30px; height: 30px; border: 2px solid var(--primary-color); border-radius: 4px;"></div>
+                            <span style="color: var(--text-primary);">Сегодня</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="theme.js"></script>
+    <script src="security.js"></script>
+    <script src="app.js"></script>
+    <script src="translations.js"></script>
+    <script src="navigation.js"></script>
+    <script src="notifications.js"></script>
+    <script src="bonuses.js"></script>
+    <script src="calendar-enhanced.js"></script>
+    <script src="errors.js"></script>
+    <!-- Google Analytics placeholder -->
+    <script>
+      // window.dataLayer = window.dataLayer || [];
+      // function gtag(){dataLayer.push(arguments);}
+      // gtag('js', new Date());
+      // gtag('config', 'G-XXXXXXX');
+    </script>
+    <script>
+        // Ждем полной загрузки страницы и всех скриптов
+        window.addEventListener('DOMContentLoaded', function() {
+            checkAuth();
+            
+            const urlParams = new URLSearchParams(window.location.search);
+            const listingId = urlParams.get('listingId');
+            
+            if (!listingId) {
+                window.location.href = 'listings.html';
+                return;
+            }
+            
+            // Проверяем доступность функций
+            if (typeof getListingById !== 'function') {
+                console.error('Функция getListingById не найдена');
+                setTimeout(() => {
+                    if (typeof getListingById === 'function') {
+                        initCalendar();
+                    } else {
+                        alert('Ошибка загрузки. Пожалуйста, обновите страницу.');
+                    }
+                }, 500);
+                return;
+            }
+            
+            initCalendar();
+            
+            function initCalendar() {
+                const currentListing = getListingById(listingId);
+                if (!currentListing) {
+                    window.location.href = 'listings.html';
+                    return;
+                }
+                
+                const user = getCurrentUser();
+                const isOwner = user && currentListing.ownerId === user.id;
+                
+                // Обновляем заголовок
+                const titleEl = document.getElementById('calendarTitle');
+                if (titleEl && !isOwner) {
+                    titleEl.textContent = 'Выберите даты для бронирования';
+                }
+                
+                // Информация о квартире
+                const listingInfoEl = document.getElementById('listingInfo');
+                if (listingInfoEl) {
+                    listingInfoEl.innerHTML = `
+                        <div style="margin-bottom: 2rem; padding: 1.5rem; background: var(--bg-secondary); border-radius: 8px; border: 1px solid var(--border-color); box-shadow: var(--shadow-sm);">
+                            <div style="display: flex; justify-content: space-between; align-items: start; flex-wrap: wrap; gap: 1rem;">
+                                <div>
+                                    <h3 style="color: var(--primary-color); margin-bottom: 0.5rem; font-weight: 600;">${currentListing.title}</h3>
+                                    <p style="color: var(--text-secondary); display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;"><span>📍</span> <span>${currentListing.city}, ${currentListing.address}</span></p>
+                                    <p style="color: var(--primary-color); font-size: 1.25rem; font-weight: 700;">${currentListing.price} BYN/сутки</p>
+                                </div>
+                                <a href="listing-detail.html?id=${listingId}" class="btn btn-secondary">Подробнее о квартире</a>
+                            </div>
+                        </div>
+                    `;
+                }
+                
+                // Загружаем календарь с возможностью выбора дат для не-владельцев
+                if (typeof loadEnhancedAvailabilityCalendar === 'function') {
+                    loadEnhancedAvailabilityCalendar(listingId, 3, !isOwner); // Включаем выбор дат для не-владельцев
+                } else if (typeof loadAvailabilityCalendar === 'function') {
+                    loadAvailabilityCalendar(listingId);
+                } else {
+                    console.error('Функции календаря не найдены');
+                }
+                
+                // Показываем форму бронирования только для не-владельцев
+                const bookingFormContainer = document.getElementById('bookingFormContainer');
+                if (!isOwner && bookingFormContainer) {
+                    if (user) {
+                        bookingFormContainer.style.display = 'block';
+                        if (typeof setupBookingForm === 'function') {
+                            setupBookingForm(listingId);
+                        } else {
+                            console.error('Функция setupBookingForm не найдена');
+                        }
+                    } else {
+                        // Для неавторизованных пользователей показываем приглашение войти
+                        bookingFormContainer.innerHTML = `
+                            <div style="text-align: center; padding: 2rem;">
+                                <h3 style="color: var(--primary-color); font-weight: 600; margin-bottom: 1rem;">Для бронирования необходимо войти</h3>
+                                <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">Войдите в систему, чтобы забронировать эту квартиру</p>
+                                <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+                                    <a href="login.html?redirect=calendar.html?listingId=${listingId}" class="btn btn-primary">Войти</a>
+                                    <a href="register.html?redirect=calendar.html?listingId=${listingId}" class="btn btn-secondary">Зарегистрироваться</a>
+                                </div>
+                            </div>
+                        `;
+                        bookingFormContainer.style.display = 'block';
+                    }
+                }
+            }
+        });
+        
+        // Настройка формы бронирования (глобальная функция)
+        window.setupBookingForm = function(listingId) {
+            const listing = getListingById(listingId);
+            if (!listing) return;
+            
+            const checkInInput = document.getElementById('checkIn');
+            const checkOutInput = document.getElementById('checkOut');
+            const guestsInput = document.getElementById('guests');
+            const bookingForm = document.getElementById('bookingForm');
+            
+            // Устанавливаем минимальные даты
+            const today = new Date();
+            const tomorrow = new Date(today);
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            const minDate = tomorrow.toISOString().split('T')[0];
+            checkInInput.min = minDate;
+            checkOutInput.min = minDate;
+            
+            // Устанавливаем максимальное количество гостей
+            if (listing.maxGuests) {
+                guestsInput.max = listing.maxGuests;
+            }
+            
+            // Обновление цены при изменении дат
+            function updatePrice() {
+                const checkIn = checkInInput.value;
+                const checkOut = checkOutInput.value;
+                
+                if (checkIn && checkOut) {
+                    const start = new Date(checkIn);
+                    const end = new Date(checkOut);
+                    
+                    if (end <= start) {
+                        checkOutInput.setCustomValidity('Дата выезда должна быть позже даты заезда');
+                        return;
+                    } else {
+                        checkOutInput.setCustomValidity('');
+                    }
+                    
+                    const nights = Math.ceil((end - start) / (1000 * 60 * 60 * 24));
+                    const pricePerNight = listing.price || 0;
+                    const total = nights * pricePerNight;
+                    
+                    document.getElementById('nightsCount').textContent = nights + ' ' + (nights === 1 ? 'ночь' : nights < 5 ? 'ночи' : 'ночей');
+                    document.getElementById('pricePerNight').textContent = pricePerNight + ' BYN';
+                    document.getElementById('totalPrice').textContent = total + ' BYN';
+                } else {
+                    document.getElementById('nightsCount').textContent = '-';
+                    document.getElementById('pricePerNight').textContent = '-';
+                    document.getElementById('totalPrice').textContent = '-';
+                }
+            }
+            
+            checkInInput.addEventListener('change', () => {
+                if (checkInInput.value) {
+                    const nextDay = new Date(checkInInput.value);
+                    nextDay.setDate(nextDay.getDate() + 1);
+                    checkOutInput.min = nextDay.toISOString().split('T')[0];
+                    if (checkOutInput.value && checkOutInput.value <= checkInInput.value) {
+                        checkOutInput.value = '';
+                    }
+                }
+                updatePrice();
+            });
+            
+            checkOutInput.addEventListener('change', updatePrice);
+            guestsInput.addEventListener('change', updatePrice);
+            
+            // Обработка отправки формы
+            bookingForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                
+                const checkIn = checkInInput.value;
+                const checkOut = checkOutInput.value;
+                const guests = parseInt(guestsInput.value);
+                const paymentMethod = document.getElementById('paymentMethod').value;
+                
+                if (!checkIn || !checkOut || !paymentMethod) {
+                    alert('Пожалуйста, заполните все обязательные поля');
+                    return;
+                }
+                
+                // Проверка количества гостей
+                if (listing.maxGuests && guests > listing.maxGuests) {
+                    alert(`Максимальное количество гостей: ${listing.maxGuests}`);
+                    return;
+                }
+                
+                // Проверка доступности
+                const allBookings = JSON.parse(localStorage.getItem('bookings') || '[]');
+                const conflictingBookings = allBookings.filter(b => {
+                    if (b.listingId !== listingId || b.status === 'cancelled' || b.status === 'pending') return false;
+                    const bCheckIn = new Date(b.checkIn);
+                    const bCheckOut = new Date(b.checkOut);
+                    const newCheckIn = new Date(checkIn);
+                    const newCheckOut = new Date(checkOut);
+                    return (newCheckIn <= bCheckOut && newCheckOut >= bCheckIn);
+                });
+                
+                if (conflictingBookings.length > 0) {
+                    alert('Выбранные даты уже заняты. Пожалуйста, выберите другие даты.');
+                    return;
+                }
+                
+                // Создание бронирования
+                if (typeof createBooking === 'function') {
+                    const submitBtn = bookingForm.querySelector('button[type="submit"]');
+                    const originalBtnText = submitBtn.textContent;
+                    submitBtn.disabled = true;
+                    submitBtn.textContent = 'Обработка...';
+                    
+                    try {
+                        const result = await createBooking(listingId, checkIn, checkOut, paymentMethod, null);
+                        
+                        if (result.success) {
+                            alert('Бронирование успешно создано! Ожидайте подтверждения от владельца.');
+                            // Перезагружаем календарь
+                            if (typeof loadEnhancedAvailabilityCalendar === 'function') {
+                                loadEnhancedAvailabilityCalendar(listingId, 3, true);
+                            }
+                            // Очищаем форму
+                            bookingForm.reset();
+                            updatePrice();
+                            // Перенаправляем в личный кабинет
+                            setTimeout(() => {
+                                window.location.href = 'dashboard.html';
+                            }, 1500);
+                        } else {
+                            alert(result.message || 'Ошибка при создании бронирования');
+                        }
+                    } catch (error) {
+                        console.error('Ошибка создания бронирования:', error);
+                        alert('Произошла ошибка при создании бронирования. Попробуйте еще раз.');
+                    } finally {
+                        submitBtn.disabled = false;
+                        submitBtn.textContent = originalBtnText;
+                    }
+                } else {
+                    alert('Функция бронирования недоступна');
+                }
+            });
+        };
+    </script>
+</body>
+</html>
+
+

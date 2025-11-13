@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Личный кабинет — Управление арендами</title>
+    <meta name="description" content="Управляйте объявлениями, бронированиями, аналитикой и уведомлениями сервиса посуточной аренды квартир.">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Личный кабинет — Управление арендами">
+    <meta property="og:description" content="Управляйте объявлениями и бронированиями в сервисе посуточной аренды.">
+    <meta property="og:image" content="og-image.png">
+    <link rel="stylesheet" href="styles.css">
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebPage",
+      "name": "Личный кабинет владельца",
+      "description": "Панель управления объявлениями и бронированиями сервисa посуточной аренды.",
+      "url": "https://example.com/dashboard.html",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Суточная аренда квартир",
+        "url": "https://example.com/"
+      }
+    }
+    </script>
+</head>
+<body>
+    <header>
+        <!-- Навигация будет сгенерирована через navigation.js -->
+    </header>
+
+    <main>
+        <section class="dashboard-section">
+            <div class="container">
+                <h2 style="color: var(--primary-color); font-weight: 700; margin-bottom: 2rem; font-size: 2rem;">Личный кабинет</h2>
+                
+                <div class="dashboard-tabs">
+                    <button class="tab-btn active" onclick="showTab('profile')">Профиль</button>
+                    <button class="tab-btn" onclick="showTab('my-listings')">Мои объявления</button>
+                    <button class="tab-btn" onclick="showTab('bookings')">Мои бронирования</button>
+                    <button class="tab-btn" onclick="showTab('owner-bookings')">Бронирования моих квартир</button>
+                    <button class="tab-btn" onclick="showTab('favorites')">Избранное</button>
+                    <button class="tab-btn" onclick="showTab('analytics')">Аналитика</button>
+                    <button class="tab-btn" onclick="showTab('bonuses')">Бонусы</button>
+                    <button class="tab-btn" onclick="showTab('notifications')">
+                        Уведомления
+                        <span id="notificationBadge" class="notification-badge" style="display: none;">0</span>
+                    </button>
+                </div>
+
+                <div id="profile-tab" class="tab-content active">
+                    <div class="dashboard-card">
+                        <h3 style="color: var(--primary-color); font-weight: 600; margin-bottom: 1.5rem;">Информация о профиле</h3>
+                        <div id="profileInfo">
+                            <!-- Будет заполнено через JavaScript -->
+                        </div>
+                    </div>
+                </div>
+
+                <div id="my-listings-tab" class="tab-content">
+                    <div class="dashboard-card">
+                        <div class="dashboard-header">
+                            <h3 style="color: var(--primary-color); font-weight: 600;">Мои объявления</h3>
+                            <a href="create-listing.html" class="btn btn-primary">Добавить объявление</a>
+                        </div>
+                        <div id="myListings" class="listings-grid">
+                            <!-- Будет заполнено через JavaScript -->
+                        </div>
+                    </div>
+                </div>
+
+                <div id="bookings-tab" class="tab-content">
+                    <div class="dashboard-card">
+                        <h3 style="color: var(--primary-color); font-weight: 600; margin-bottom: 1.5rem;">Мои бронирования</h3>
+                        <div id="myBookings">
+                            <!-- Будет заполнено через JavaScript -->
+                        </div>
+                    </div>
+                </div>
+
+                <div id="owner-bookings-tab" class="tab-content">
+                    <div class="dashboard-card">
+                        <h3 style="color: var(--primary-color); font-weight: 600; margin-bottom: 1.5rem;">Бронирования моих квартир</h3>
+                        <div id="ownerBookings">
+                            <!-- Будет заполнено через JavaScript -->
+                        </div>
+                    </div>
+                </div>
+
+                <div id="favorites-tab" class="tab-content">
+                    <div class="dashboard-card">
+                        <h3>Избранные квартиры</h3>
+                        <div id="favoritesList" class="listings-grid">
+                            <!-- Будет заполнено через JavaScript -->
+                        </div>
+                    </div>
+                </div>
+
+                <div id="analytics-tab" class="tab-content">
+                    <div class="dashboard-card">
+                        <h3>Аналитика</h3>
+                        <div id="analyticsContainer">
+                            <!-- Будет заполнено через JavaScript -->
+                        </div>
+                    </div>
+                </div>
+
+                <div id="bonuses-tab" class="tab-content">
+                    <div class="dashboard-card">
+                        <h3 style="color: var(--primary-color); font-weight: 600; margin-bottom: 1.5rem;">Бонусы и акции</h3>
+                        <div id="bonusesContainer">
+                            <!-- Будет заполнено через JavaScript -->
+                        </div>
+                    </div>
+                </div>
+
+                <div id="notifications-tab" class="tab-content">
+                    <div class="dashboard-card">
+                        <div class="dashboard-header">
+                            <h3>Уведомления</h3>
+                            <button onclick="markAllNotificationsAsRead()" class="btn btn-secondary">Отметить все как прочитанные</button>
+                        </div>
+                        <div id="notificationsList">
+                            <!-- Будет заполнено через JavaScript -->
+                        </div>
+                    </div>
+                    <div class="dashboard-card" style="margin-top: 2rem;">
+                        <h3 style="color: var(--primary-color); font-weight: 600; margin-bottom: 1.5rem;">Настройки уведомлений</h3>
+                        <div id="settingsContainer">
+                            <div style="display: flex; flex-direction: column; gap: 1rem;">
+                                <label style="display: flex; align-items: center; gap: 0.75rem; cursor: pointer;">
+                                    <input type="checkbox" id="notifNewListings" style="width: 18px; height: 18px; cursor: pointer;">
+                                    <span style="color: var(--text-primary);">Новые объявления</span>
+                                </label>
+                                <label style="display: flex; align-items: center; gap: 0.75rem; cursor: pointer;">
+                                    <input type="checkbox" id="notifPriceChanges" style="width: 18px; height: 18px; cursor: pointer;">
+                                    <span style="color: var(--text-primary);">Изменения цен в избранном</span>
+                                </label>
+                                <label style="display: flex; align-items: center; gap: 0.75rem; cursor: pointer;">
+                                    <input type="checkbox" id="notifBookings" style="width: 18px; height: 18px; cursor: pointer;">
+                                    <span style="color: var(--text-primary);">Бронирования</span>
+                                </label>
+                                <label style="display: flex; align-items: center; gap: 0.75rem; cursor: pointer;">
+                                    <input type="checkbox" id="notifMessages" style="width: 18px; height: 18px; cursor: pointer;">
+                                    <span style="color: var(--text-primary);">Сообщения</span>
+                                </label>
+                            </div>
+                            <button onclick="saveNotificationSettings()" class="btn btn-primary" style="margin-top: 1rem;">Сохранить настройки</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="theme.js"></script>
+    <script src="security.js"></script>
+    <script src="file-upload.js"></script>
+    <script src="bonuses.js"></script>
+    <script src="app.js"></script>
+    <script src="translations.js"></script>
+    <script src="navigation.js"></script>
+    <script src="moderation.js"></script>
+    <script src="notifications.js"></script>
+    <script src="push-notifications.js"></script>
+    <script src="verification.js"></script>
+    <script src="favorites.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="analytics.js"></script>
+    <script src="errors.js"></script>
+    <script src="support-chat.js"></script>
+    <!-- Google Analytics placeholder (replace with real ID in prod) -->
+    <script>
+      // window.dataLayer = window.dataLayer || [];
+      // function gtag(){dataLayer.push(arguments);}
+      // gtag('js', new Date());
+      // gtag('config', 'G-XXXXXXX'); // TODO: set your GA ID
+    </script>
+    <script>
+        async function initDashboard() {
+            checkAuth();
+            const user = getCurrentUser();
+            if (user) {
+                // Инициализируем язык перед загрузкой данных
+                if (typeof initLanguage === 'function') {
+                    initLanguage();
+                }
+                
+                loadProfile();
+                await loadMyListings();
+                loadMyBookings();
+                loadOwnerBookings();
+                loadFavorites();
+                updateNotificationBadge(user.id);
+                
+                // Инициализируем бонусы для пользователя
+                if (typeof initUserBonuses === 'function') {
+                    initUserBonuses(user.id);
+                }
+            }
+        }
+        
+        initDashboard();
+        
+        async function markAllNotificationsAsRead() {
+            const user = getCurrentUser();
+            if (user) {
+                await markAllAsRead(user.id);
+                await displayNotifications(user.id);
+            }
+        }
+
+        function showTab(tabName) {
+            // Скрыть все вкладки
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+
+            // Показать выбранную вкладку
+            document.getElementById(tabName + '-tab').classList.add('active');
+            event.target.classList.add('active');
+            
+            // Обновить данные при переключении на соответствующие вкладки
+            if (tabName === 'bookings' && typeof loadMyBookings === 'function') {
+                loadMyBookings();
+            } else if (tabName === 'owner-bookings' && typeof loadOwnerBookings === 'function') {
+                loadOwnerBookings();
+            } else if (tabName === 'my-listings' && typeof loadMyListings === 'function') {
+                loadMyListings();
+            } else if (tabName === 'favorites' && typeof loadFavorites === 'function') {
+                loadFavorites();
+            } else if (tabName === 'profile' && typeof loadProfile === 'function') {
+                loadProfile();
+            } else if (tabName === 'analytics' && typeof loadOwnerAnalytics === 'function') {
+                loadOwnerAnalytics();
+            } else if (tabName === 'notifications') {
+                const user = getCurrentUser();
+                if (user && typeof displayNotifications === 'function') {
+                    displayNotifications(user.id);
+                }
+                loadSettings();
+            }
+        }
+
+        function loadSettings() {
+            const user = getCurrentUser();
+            if (!user) return;
+
+            // Загружаем настройки уведомлений
+            if (typeof getUserNotificationSettings === 'function') {
+                const settings = getUserNotificationSettings(user.id);
+                if (document.getElementById('notifNewListings')) {
+                    document.getElementById('notifNewListings').checked = settings.newListings !== false;
+                }
+                if (document.getElementById('notifPriceChanges')) {
+                    document.getElementById('notifPriceChanges').checked = settings.priceChanges !== false;
+                }
+                if (document.getElementById('notifBookings')) {
+                    document.getElementById('notifBookings').checked = settings.bookings !== false;
+                }
+                if (document.getElementById('notifMessages')) {
+                    document.getElementById('notifMessages').checked = settings.messages !== false;
+                }
+            }
+        }
+
+        function loadBonuses() {
+            const user = getCurrentUser();
+            if (!user) return;
+
+            const container = document.getElementById('bonusesContainer');
+            if (!container) return;
+
+            // Инициализируем бонусы, если их еще нет
+            if (typeof initUserBonuses === 'function') {
+                initUserBonuses(user.id);
+            }
+
+            // Получаем информацию о бонусах
+            const bonuses = typeof getUserBonuses === 'function' ? getUserBonuses(user.id) : null;
+            const history = typeof getBonusHistory === 'function' ? getBonusHistory(user.id, 20) : [];
+            const promotions = typeof getActivePromotions === 'function' ? getActivePromotions() : [];
+
+            if (!bonuses) {
+                container.innerHTML = '<p style="text-align: center; padding: 2rem; color: var(--text-secondary);">Загрузка информации о бонусах...</p>';
+                return;
+            }
+
+            container.innerHTML = `
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; margin-bottom: 2rem;">
+                    <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 1.5rem; border-radius: 12px; color: white;">
+                        <h4 style="margin: 0 0 0.5rem 0; font-size: 0.9rem; opacity: 0.9;">Текущий баланс</h4>
+                        <div style="font-size: 2.5rem; font-weight: 700; margin-bottom: 0.5rem;">${bonuses.currentBalance}</div>
+                        <div style="font-size: 0.85rem; opacity: 0.8;">бонусов</div>
+                    </div>
+                    <div style="background: var(--bg-secondary); padding: 1.5rem; border-radius: 12px; border: 1px solid var(--border-color);">
+                        <h4 style="margin: 0 0 0.5rem 0; font-size: 0.9rem; color: var(--text-secondary);">Всего заработано</h4>
+                        <div style="font-size: 2rem; font-weight: 700; color: var(--primary-color);">${bonuses.totalEarned}</div>
+                        <div style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 0.5rem;">бонусов</div>
+                    </div>
+                    <div style="background: var(--bg-secondary); padding: 1.5rem; border-radius: 12px; border: 1px solid var(--border-color);">
+                        <h4 style="margin: 0 0 0.5rem 0; font-size: 0.9rem; color: var(--text-secondary);">Потрачено</h4>
+                        <div style="font-size: 2rem; font-weight: 700; color: var(--text-primary);">${bonuses.totalSpent}</div>
+                        <div style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 0.5rem;">бонусов</div>
+                    </div>
+                </div>
+
+                ${promotions.length > 0 ? `
+                    <div style="margin-bottom: 2rem;">
+                        <h4 style="color: var(--primary-color); font-weight: 600; margin-bottom: 1rem;">Активные акции</h4>
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem;">
+                            ${promotions.map(promo => `
+                                <div style="background: var(--bg-secondary); padding: 1.5rem; border-radius: 12px; border: 2px solid var(--primary-color);">
+                                    <h5 style="margin: 0 0 0.5rem 0; color: var(--primary-color); font-weight: 600;">${promo.title || 'Акция'}</h5>
+                                    <p style="margin: 0; color: var(--text-secondary); font-size: 0.9rem;">${promo.description || ''}</p>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                ` : ''}
+
+                <div>
+                    <h4 style="color: var(--primary-color); font-weight: 600; margin-bottom: 1rem;">История бонусов</h4>
+                    ${history.length === 0 ? `
+                        <p style="text-align: center; padding: 2rem; color: var(--text-secondary);">История бонусов пуста</p>
+                    ` : `
+                        <div style="display: flex; flex-direction: column; gap: 1rem;">
+                            ${history.map(item => `
+                                <div style="background: var(--bg-secondary); padding: 1rem; border-radius: 8px; border: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+                                    <div style="flex: 1;">
+                                        <div style="font-weight: 600; color: var(--text-primary); margin-bottom: 0.25rem;">${item.description || 'Начисление бонусов'}</div>
+                                        <div style="font-size: 0.85rem; color: var(--text-secondary);">${new Date(item.createdAt).toLocaleString('ru-RU')}</div>
+                                        ${item.details && item.details.length > 0 ? `
+                                            <div style="margin-top: 0.5rem; font-size: 0.85rem; color: var(--text-secondary);">
+                                                ${item.details.map(d => d.description).join(', ')}
+                                            </div>
+                                        ` : ''}
+                                    </div>
+                                    <div style="font-size: 1.5rem; font-weight: 700; color: ${item.amount > 0 ? 'var(--success-color, #10b981)' : 'var(--error-color, #ef4444)'};">
+                                        ${item.amount > 0 ? '+' : ''}${item.amount}
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    `}
+                </div>
+
+                <div style="margin-top: 2rem; padding: 1.5rem; background: var(--bg-secondary); border-radius: 12px; border: 1px solid var(--border-color);">
+                    <h4 style="color: var(--primary-color); font-weight: 600; margin-bottom: 1rem;">Как получить бонусы?</h4>
+                    <ul style="margin: 0; padding-left: 1.5rem; color: var(--text-primary); line-height: 1.8;">
+                        <li><strong>Бронирование квартиры:</strong> 50 базовых бонусов + 1% от суммы + 10 за каждый день</li>
+                        <li><strong>Первое бронирование:</strong> дополнительно 100 бонусов</li>
+                        <li><strong>Отзыв:</strong> 20 базовых бонусов + 25 за верифицированный отзыв</li>
+                        <li><strong>Качественный отзыв:</strong> дополнительно 10 бонусов за подробный отзыв</li>
+                        <li><strong>Отличная оценка (5 звезд):</strong> дополнительно 15 бонусов</li>
+                    </ul>
+                </div>
+            `;
+        }
+
+        function saveNotificationSettings() {
+            const user = getCurrentUser();
+            if (!user) return;
+
+            const settings = {
+                newListings: document.getElementById('notifNewListings')?.checked !== false,
+                priceChanges: document.getElementById('notifPriceChanges')?.checked !== false,
+                bookings: document.getElementById('notifBookings')?.checked !== false,
+                messages: document.getElementById('notifMessages')?.checked !== false
+            };
+
+            if (typeof saveUserNotificationSettings === 'function') {
+                saveUserNotificationSettings(user.id, settings);
+            }
+
+            if (typeof showNotification === 'function') {
+                showNotification('Успех', 'Настройки уведомлений сохранены', 'success');
+            } else {
+                alert('Настройки уведомлений сохранены');
+            }
+        }
+    </script>
+</body>
+</html>
+

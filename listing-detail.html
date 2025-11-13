@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Детали квартиры — Суточная аренда</title>
+    <meta name="description" content="Описание, фото, удобства, расположение и цены квартиры для посуточной аренды. Выберите даты и забронируйте онлайн.">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="Детали квартиры — Суточная аренда">
+    <meta property="og:description" content="Описание, фото, удобства, расположение и цены квартиры для посуточной аренды.">
+    <meta property="og:image" content="og-image.png">
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://api-maps.yandex.ru/2.1/?lang=ru_RU" type="text/javascript"></script>
+    <script id="listingSchema" type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Apartment",
+      "name": "Квартира для посуточной аренды",
+      "description": "Квартира для краткосрочной аренды с удобствами и удобным расположением.",
+      "address": {
+        "@type": "PostalAddress",
+        "addressLocality": ""
+      },
+      "numberOfRoomsTotal": "",
+      "amenityFeature": [],
+      "image": []
+    }
+    </script>
+</head>
+<body>
+    <header>
+        <!-- Навигация будет сгенерирована через navigation.js -->
+    </header>
+
+    <main>
+        <section class="listing-detail-section">
+            <div class="container">
+                <div id="listingDetail">
+                    <!-- Будет заполнено через JavaScript -->
+                </div>
+                
+                <div class="map-section" style="margin: 2rem 0;">
+                    <h3 style="color: var(--primary-color); font-weight: 600; margin-bottom: 1rem;">Расположение на карте</h3>
+                    <div id="detailMap" style="height: 400px; width: 100%; border-radius: 8px; border: 1px solid var(--border-color); box-shadow: var(--shadow-sm);"></div>
+                </div>
+                
+                <div class="calendar-section">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 1rem;">
+                        <h3 style="color: var(--primary-color); font-weight: 600; margin: 0;">Календарь занятости</h3>
+                        <a href="#" id="calendarLink" class="btn btn-primary" style="white-space: nowrap; display: none;">Открыть календарь для бронирования</a>
+                    </div>
+                    <div id="availabilityCalendar"></div>
+                </div>
+
+                <div class="booking-section" id="bookingSection" style="display: none;">
+                    <h3 style="color: var(--primary-color); font-weight: 600; margin-bottom: 1.25rem;">Забронировать</h3>
+                    <form id="bookingForm">
+                        <div class="form-group">
+                            <label for="checkIn">Дата заезда</label>
+                            <input type="date" id="checkIn" name="checkIn" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="checkOut">Дата выезда</label>
+                            <input type="date" id="checkOut" name="checkOut" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="paymentMethod">Способ оплаты</label>
+                            <select id="paymentMethod" name="paymentMethod" required>
+                                <option value="">Выберите способ оплаты</option>
+                                <option value="card">Банковская карта</option>
+                                <option value="erip">ЕРИП</option>
+                                <option value="belarusbank">Беларусбанк</option>
+                                <option value="priorbank">Приорбанк</option>
+                                <option value="cash">Наличные</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="promoCode">Промокод (опционально)</label>
+                            <input type="text" id="promoCode" name="promoCode" placeholder="Введите промокод">
+                        </div>
+                        <div id="totalPrice" class="total-price"></div>
+                        <button type="submit" class="btn btn-primary">Забронировать</button>
+                    </form>
+                </div>
+                
+                <div class="reviews-section" style="margin: 2rem 0;">
+                    <div id="reviewsContainer">
+                        <!-- Будет заполнено через JavaScript -->
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2024 Суточная Аренда. Все права защищены.</p>
+        </div>
+    </footer>
+
+    <script src="theme.js"></script>
+    <script src="security.js"></script>
+    <script src="app.js"></script>
+    <script src="translations.js"></script>
+    <script src="navigation.js"></script>
+    <script src="moderation.js"></script>
+    <script src="notifications.js"></script>
+    <script src="push-notifications.js"></script>
+    <script src="pricing.js"></script>
+    <script src="favorites.js"></script>
+    <script src="map.js"></script>
+    <script src="bonuses.js"></script>
+    <script src="reviews.js"></script>
+    <script src="calendar-enhanced.js"></script>
+    <script src="promos.js"></script>
+    <script src="errors.js"></script>
+    <!-- Google Analytics placeholder -->
+    <script>
+      // window.dataLayer = window.dataLayer || [];
+      // function gtag(){dataLayer.push(arguments);}
+      // gtag('js', new Date());
+      // gtag('config', 'G-XXXXXXX');
+    </script>
+    <script>
+        checkAuth();
+        
+        const urlParams = new URLSearchParams(window.location.search);
+        const listingId = urlParams.get('id');
+        
+        if (listingId) {
+            // Устанавливаем ссылку на календарь
+            const calendarLink = document.getElementById('calendarLink');
+            if (calendarLink) {
+                calendarLink.href = `calendar.html?listingId=${listingId}`;
+                calendarLink.style.display = 'inline-block';
+            }
+            
+            (async () => {
+                await displayListingDetail(listingId);
+                // Используем улучшенный календарь с несколькими месяцами и выбором диапазона дат
+                if (typeof loadEnhancedAvailabilityCalendar === 'function') {
+                    loadEnhancedAvailabilityCalendar(listingId, 3, true); // Показываем 3 месяца с выбором диапазона
+                } else {
+                    loadAvailabilityCalendar(listingId);
+                }
+                
+                // Инициализировать карту
+                const listing = getListingById(listingId);
+                if (listing) {
+                    initDetailMap(listing);
+                }
+                
+                // Загрузить отзывы
+                displayReviews(listingId);
+            })();
+            
+            // Установить минимальную дату (сегодня)
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('checkIn').min = today;
+            document.getElementById('checkOut').min = today;
+            
+            // Обновление цены при изменении дат
+            document.getElementById('checkIn')?.addEventListener('change', function() {
+                const checkIn = this.value;
+                document.getElementById('checkOut').min = checkIn;
+                updateTotalPrice();
+            });
+            document.getElementById('checkOut')?.addEventListener('change', updateTotalPrice);
+            document.getElementById('promoCode')?.addEventListener('input', updateTotalPrice);
+            
+            document.getElementById('bookingForm')?.addEventListener('submit', async function(e) {
+                e.preventDefault();
+                const checkIn = document.getElementById('checkIn').value;
+                const checkOut = document.getElementById('checkOut').value;
+                const paymentMethod = document.getElementById('paymentMethod').value;
+                const promoCode = document.getElementById('promoCode')?.value.trim();
+                
+                const result = await createBooking(listingId, checkIn, checkOut, paymentMethod, promoCode);
+                if (result && result.success) {
+                    if (typeof showNotification === 'function') {
+                        showNotification('Успех', 'Бронирование успешно создано! Владелец получит уведомление.', 'success');
+                    } else {
+                        alert('Бронирование успешно создано! Владелец получит уведомление.');
+                    }
+                    // Обновить список бронирований в личном кабинете, если он открыт
+                    if (typeof loadMyBookings === 'function') {
+                        loadMyBookings();
+                    }
+                    window.location.reload();
+                } else {
+                    const errorMessage = result && result.message ? result.message : 'Ошибка при создании бронирования. Возможно, даты уже заняты.';
+                    if (typeof showNotification === 'function') {
+                        showNotification('Ошибка', errorMessage, 'error');
+                    } else {
+                        alert(errorMessage);
+                    }
+                }
+            });
+            
+            // Обработчик формы отзыва
+            document.getElementById('reviewForm')?.addEventListener('submit', async function(e) {
+                e.preventDefault();
+                const user = getCurrentUser();
+                if (!user) {
+                    if (typeof showNotification === 'function') {
+                        showNotification('Требуется вход', 'Необходимо войти в систему', 'warning');
+                    } else {
+                        alert('Необходимо войти в систему');
+                    }
+                    return;
+                }
+                
+                const rating = parseInt(document.getElementById('reviewRating').value);
+                const comment = document.getElementById('reviewComment').value;
+                
+                if (!rating || rating < 1 || rating > 5) {
+                    if (typeof showNotification === 'function') {
+                        showNotification('Ошибка', 'Выберите оценку от 1 до 5 звезд', 'error');
+                    } else {
+                        alert('Выберите оценку от 1 до 5 звезд');
+                    }
+                    return;
+                }
+                
+                const res = createReview(listingId, user.id, user.name, rating, comment);
+                if (res && res.success) {
+                    if (typeof showNotification === 'function') {
+                        showNotification('Спасибо!', 'Отзыв успешно добавлен!', 'success');
+                    } else {
+                        alert('Отзыв успешно добавлен!');
+                    }
+                    displayReviews(listingId);
+                    hideReviewForm();
+                    // Обновить детали объявления для отображения нового рейтинга
+                    await displayListingDetail(listingId);
+                } else {
+                    const msg = res && res.message ? res.message : 'Ошибка при добавлении отзыва';
+                    if (typeof showNotification === 'function') {
+                        showNotification('Ошибка', msg, 'error');
+                    } else {
+                        alert(msg);
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>
+

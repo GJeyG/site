@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Новости — Суточная аренда квартир</title>
+    <meta name="description" content="Актуальные новости о недвижимости в Беларуси, рынке аренды, законодательстве и советы для арендодателей и арендаторов.">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Новости — Суточная аренда квартир">
+    <meta property="og:description" content="Актуальные новости о недвижимости в Беларуси">
+    <link rel="stylesheet" href="styles.css">
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebPage",
+      "name": "Новости",
+      "description": "Актуальные новости о недвижимости в Беларуси",
+      "url": "https://example.com/news.html"
+    }
+    </script>
+</head>
+<body>
+    <header>
+        <!-- Навигация будет сгенерирована через navigation.js -->
+    </header>
+
+    <main>
+        <section class="news-section" style="padding: 2rem 0;">
+            <div class="container">
+                <h1 style="color: var(--primary-color); font-weight: 700; margin-bottom: 0.5rem; font-size: 2.5rem;">Новости</h1>
+                <p style="color: var(--text-secondary); font-size: 1.1rem; margin-bottom: 2rem;">Актуальные новости о недвижимости в Беларуси</p>
+                
+                <!-- Фильтры по категориям -->
+                <div id="newsFilters" style="margin-bottom: 2rem; display: flex; gap: 1rem; flex-wrap: wrap; padding: 1rem; background: var(--bg-secondary); border-radius: 12px;">
+                    <button onclick="filterNewsByCategory(null)" class="btn btn-primary" id="filterAll">Все новости</button>
+                    <!-- Категории будут добавлены динамически -->
+                </div>
+                
+                <!-- Список новостей -->
+                <div id="newsList" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 2rem;">
+                    <!-- Будет заполнено через JavaScript -->
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2024 Суточная Аренда. Все права защищены.</p>
+        </div>
+    </footer>
+
+    <script src="theme.js"></script>
+    <script src="security.js"></script>
+    <script src="app.js"></script>
+    <script src="translations.js"></script>
+    <script src="navigation.js"></script>
+    <script src="news.js"></script>
+    <script src="errors.js"></script>
+    <script>
+        checkAuth();
+        
+        // Инициализация новостей уже происходит в news.js автоматически
+        
+        // Загрузка категорий для фильтров
+        function loadNewsFilters() {
+            const filtersContainer = document.getElementById('newsFilters');
+            if (!filtersContainer) return;
+            
+            const categories = getNewsCategories();
+            const existingButtons = filtersContainer.querySelectorAll('button:not(#filterAll)');
+            existingButtons.forEach(btn => btn.remove());
+            
+            categories.forEach(category => {
+                const button = document.createElement('button');
+                button.className = 'btn btn-secondary';
+                button.textContent = category;
+                button.onclick = () => filterNewsByCategory(category);
+                button.id = `filter${category.replace(/\s+/g, '')}`;
+                filtersContainer.appendChild(button);
+            });
+        }
+        
+        // Фильтрация новостей по категории
+        function filterNewsByCategory(category) {
+            // Обновляем активную кнопку
+            document.querySelectorAll('#newsFilters button').forEach(btn => {
+                btn.classList.remove('btn-primary');
+                btn.classList.add('btn-secondary');
+            });
+            
+            if (category === null) {
+                document.getElementById('filterAll').classList.remove('btn-secondary');
+                document.getElementById('filterAll').classList.add('btn-primary');
+            } else {
+                const filterBtn = document.getElementById(`filter${category.replace(/\s+/g, '')}`);
+                if (filterBtn) {
+                    filterBtn.classList.remove('btn-secondary');
+                    filterBtn.classList.add('btn-primary');
+                }
+            }
+            
+            // Отображаем отфильтрованные новости
+            displayNewsList('newsList', category);
+        }
+        
+        // Загрузка новостей при загрузке страницы
+        window.addEventListener('DOMContentLoaded', function() {
+            // Инициализация новостей уже произошла в news.js
+            loadNewsFilters();
+            displayNewsList('newsList');
+            
+            // Обновляем новости каждые 30 секунд для отображения новых
+            setInterval(() => {
+                const currentCategory = document.querySelector('#newsFilters .btn-primary')?.textContent;
+                if (currentCategory === 'Все новости') {
+                    displayNewsList('newsList');
+                } else {
+                    // Находим активную категорию
+                    const activeButton = document.querySelector('#newsFilters .btn-primary');
+                    if (activeButton && activeButton.id !== 'filterAll') {
+                        const category = activeButton.textContent;
+                        displayNewsList('newsList', category);
+                    }
+                }
+                loadNewsFilters(); // Обновляем фильтры на случай новых категорий
+            }, 30000); // Обновляем каждые 30 секунд
+        });
+    </script>
+</body>
+</html>
+

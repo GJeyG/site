@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Все квартиры — Каталог объявлений | Суточная аренда</title>
+    <meta name="description" content="Каталог квартир для посуточной аренды. Фильтры по цене, удобствам, рейтингу и датам. Смотрите на карте и бронируйте онлайн.">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Все квартиры — Каталог объявлений | Суточная аренда">
+    <meta property="og:description" content="Каталог квартир для посуточной аренды. Фильтры по цене, удобствам, рейтингу и датам.">
+    <meta property="og:image" content="og-image.png">
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://api-maps.yandex.ru/2.1/?lang=ru_RU" type="text/javascript"></script>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "CollectionPage",
+      "name": "Каталог квартир для посуточной аренды",
+      "mainEntity": {
+        "@type": "ItemList",
+        "itemListElement": []
+      }
+    }
+    </script>
+</head>
+<body>
+    <header>
+        <!-- Навигация будет сгенерирована через navigation.js -->
+    </header>
+
+    <main>
+        <section class="listings-section">
+            <div class="container">
+                <h2 style="color: var(--primary-color); font-weight: 700; margin-bottom: 2rem; font-size: 2rem;">Все квартиры</h2>
+                <div class="search-filters">
+                    <div class="search-field-group">
+                        <input type="text" id="searchInput" placeholder="Поиск по адресу, району или названию..." onkeyup="debouncedFilterListings()">
+                        <div id="searchHistoryContainer" class="search-history" style="display: none;"></div>
+                    </div>
+                    <div class="city-field">
+                        <input list="citiesDatalist" id="cityInput" placeholder="Город" onchange="(async () => await filterListings())()">
+                        <datalist id="citiesDatalist"></datalist>
+                    </div>
+                    <div class="date-field">
+                        <input type="date" id="checkInDate" placeholder="Дата заезда" onchange="(async () => await filterListings())()" title="Поиск по дате заезда">
+                    </div>
+                    <div class="date-field">
+                        <input type="date" id="checkOutDate" placeholder="Дата выезда" onchange="(async () => await filterListings())()" title="Поиск по дате выезда">
+                    </div>
+                    <div class="price-range-group">
+                        <label for="priceRangeMin">Диапазон цены (BYN)</label>
+                        <div class="price-range-inputs">
+                            <input type="number" id="priceMinInput" placeholder="От" min="0" step="1" onchange="(async () => await handlePriceInputChange())()">
+                            <span>—</span>
+                            <input type="number" id="priceMaxInput" placeholder="До" min="0" step="1" onchange="(async () => await handlePriceInputChange())()">
+                        </div>
+                        <div class="price-slider">
+                            <input type="range" id="priceRangeMin" min="0" max="1000" value="0" step="5" oninput="window.updatePriceRange && window.updatePriceRange()" aria-label="Минимальная цена">
+                            <input type="range" id="priceRangeMax" min="0" max="1000" value="1000" step="5" oninput="window.updatePriceRange && window.updatePriceRange()" aria-label="Максимальная цена">
+                        </div>
+                        <div class="price-display" id="priceRangeDisplay">0 — 1000 BYN</div>
+                    </div>
+                </div>
+                <div class="advanced-filters" style="margin: 1.5rem 0; padding: 1.5rem; background: var(--bg-secondary); border-radius: 8px; border: 1px solid var(--border-color); box-shadow: var(--shadow-sm);">
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 1.5rem;">
+                        <div class="form-group" style="margin: 0;">
+                            <label for="filterRooms" style="color: var(--text-primary); font-weight: 500; margin-bottom: 0.5rem; display: block;">Количество комнат:</label>
+                            <select id="filterRooms" onchange="(async () => await filterListings())()" style="width: 100%; padding: 0.5rem; border: 1px solid var(--border-color); border-radius: 6px; background: var(--bg-primary); color: var(--text-primary);">
+                                <option value="">Любое</option>
+                                <option value="1">1 комната</option>
+                                <option value="2">2 комнаты</option>
+                                <option value="3">3 комнаты</option>
+                                <option value="4">4+ комнаты</option>
+                            </select>
+                        </div>
+                        <div class="form-group" style="margin: 0;">
+                            <label for="filterDistrict" style="color: var(--text-primary); font-weight: 500; margin-bottom: 0.5rem; display: block;">Район:</label>
+                            <input list="districtsDatalist" id="filterDistrict" placeholder="Выберите район" onchange="(async () => await filterListings())()" oninput="debouncedFilterListings()" onblur="(async () => await filterListings())()" style="width: 100%; padding: 0.5rem; border: 1px solid var(--border-color); border-radius: 6px; background: var(--bg-primary); color: var(--text-primary);">
+                            <datalist id="districtsDatalist"></datalist>
+                        </div>
+                        <div class="form-group" style="margin: 0;">
+                            <label for="filterMetro" style="color: var(--text-primary); font-weight: 500; margin-bottom: 0.5rem; display: block;">Станция метро:</label>
+                            <input list="metroDatalist" id="filterMetro" placeholder="Выберите станцию" onchange="(async () => await filterListings())()" oninput="debouncedFilterListings()" onblur="(async () => await filterListings())()" style="width: 100%; padding: 0.5rem; border: 1px solid var(--border-color); border-radius: 6px; background: var(--bg-primary); color: var(--text-primary);">
+                            <datalist id="metroDatalist">
+                                <option value="Площадь Победы">Площадь Победы</option>
+                                <option value="Площадь Ленина">Площадь Ленина</option>
+                                <option value="Октябрьская">Октябрьская</option>
+                                <option value="Площадь Якуба Коласа">Площадь Якуба Коласа</option>
+                                <option value="Академия наук">Академия наук</option>
+                                <option value="Парк Челюскинцев">Парк Челюскинцев</option>
+                                <option value="Московская">Московская</option>
+                                <option value="Восток">Восток</option>
+                                <option value="Борисовский тракт">Борисовский тракт</option>
+                                <option value="Уручье">Уручье</option>
+                            </datalist>
+                        </div>
+                        <div class="form-group" style="margin: 0;">
+                            <label for="filterGuests" style="color: var(--text-primary); font-weight: 500; margin-bottom: 0.5rem; display: block;">Количество гостей:</label>
+                            <select id="filterGuests" onchange="(async () => await filterListings())()" style="width: 100%; padding: 0.5rem; border: 1px solid var(--border-color); border-radius: 6px; background: var(--bg-primary); color: var(--text-primary);">
+                                <option value="">Любое</option>
+                                <option value="1">1 гость</option>
+                                <option value="2">2 гостя</option>
+                                <option value="3">3 гостя</option>
+                                <option value="4">4 гостя</option>
+                                <option value="5">5 гостей</option>
+                                <option value="6">6 гостей</option>
+                                <option value="7">7 гостей</option>
+                                <option value="8">8+ гостей</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--border-color);">
+                        <div class="form-group" style="margin: 0;">
+                            <label for="filterWiFi" style="color: var(--text-primary); font-weight: 500; margin-bottom: 0.5rem; display: block;">Wi-Fi:</label>
+                            <select id="filterWiFi" onchange="(async () => await filterListings())()" style="width: 100%; padding: 0.5rem; border: 1px solid var(--border-color); border-radius: 6px; background: var(--bg-primary); color: var(--text-primary);">
+                                <option value="">Любое</option>
+                                <option value="yes">Есть</option>
+                                <option value="no">Нет</option>
+                            </select>
+                        </div>
+                        <div class="form-group" style="margin: 0;">
+                            <label for="filterParking" style="color: var(--text-primary); font-weight: 500; margin-bottom: 0.5rem; display: block;">Парковка:</label>
+                            <select id="filterParking" onchange="(async () => await filterListings())()" style="width: 100%; padding: 0.5rem; border: 1px solid var(--border-color); border-radius: 6px; background: var(--bg-primary); color: var(--text-primary);">
+                                <option value="">Любое</option>
+                                <option value="yes">Есть</option>
+                                <option value="no">Нет</option>
+                            </select>
+                        </div>
+                        <div class="form-group" style="margin: 0;">
+                            <label for="filterWashingMachine" style="color: var(--text-primary); font-weight: 500; margin-bottom: 0.5rem; display: block;">Стиральная машина:</label>
+                            <select id="filterWashingMachine" onchange="(async () => await filterListings())()" style="width: 100%; padding: 0.5rem; border: 1px solid var(--border-color); border-radius: 6px; background: var(--bg-primary); color: var(--text-primary);">
+                                <option value="">Любое</option>
+                                <option value="yes">Есть</option>
+                                <option value="no">Нет</option>
+                            </select>
+                        </div>
+                        <div class="form-group" style="margin: 0;">
+                            <label for="filterAirConditioning" style="color: var(--text-primary); font-weight: 500; margin-bottom: 0.5rem; display: block;">Кондиционер:</label>
+                            <select id="filterAirConditioning" onchange="(async () => await filterListings())()" style="width: 100%; padding: 0.5rem; border: 1px solid var(--border-color); border-radius: 6px; background: var(--bg-primary); color: var(--text-primary);">
+                                <option value="">Любое</option>
+                                <option value="yes">Есть</option>
+                                <option value="no">Нет</option>
+                            </select>
+                        </div>
+                        <label style="display: flex; align-items: center; gap: 0.75rem; cursor: pointer; padding: 0.5rem; border-radius: 4px; transition: background-color 0.2s;" onmouseover="this.style.backgroundColor='var(--bg-tertiary)'" onmouseout="this.style.backgroundColor='transparent'">
+                            <input type="checkbox" id="filterDishwasher" onchange="(async () => await filterListings())()" style="width: 18px; height: 18px; cursor: pointer;">
+                            <span style="color: var(--text-primary); font-size: 0.95rem;">Посудомоечная машина</span>
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 0.75rem; cursor: pointer; padding: 0.5rem; border-radius: 4px; transition: background-color 0.2s;" onmouseover="this.style.backgroundColor='var(--bg-tertiary)'" onmouseout="this.style.backgroundColor='transparent'">
+                            <input type="checkbox" id="filterInstantBooking" onchange="(async () => await filterListings())()" style="width: 18px; height: 18px; cursor: pointer;">
+                            <span style="color: var(--text-primary); font-size: 0.95rem;">Мгновенное бронирование</span>
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 0.75rem; cursor: pointer; padding: 0.5rem; border-radius: 4px; transition: background-color 0.2s;" onmouseover="this.style.backgroundColor='var(--bg-tertiary)'" onmouseout="this.style.backgroundColor='transparent'">
+                            <input type="checkbox" id="filterPets" onchange="(async () => await filterListings())()" style="width: 18px; height: 18px; cursor: pointer;">
+                            <span style="color: var(--text-primary); font-size: 0.95rem;">Можно с животными</span>
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 0.75rem; cursor: pointer; padding: 0.5rem; border-radius: 4px; transition: background-color 0.2s;" onmouseover="this.style.backgroundColor='var(--bg-tertiary)'" onmouseout="this.style.backgroundColor='transparent'">
+                            <input type="checkbox" id="filterEvents" onchange="(async () => await filterListings())()" style="width: 18px; height: 18px; cursor: pointer;">
+                            <span style="color: var(--text-primary); font-size: 0.95rem;">Подходит для мероприятий</span>
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 0.75rem; cursor: pointer; padding: 0.5rem; border-radius: 4px; transition: background-color 0.2s;" onmouseover="this.style.backgroundColor='var(--bg-tertiary)'" onmouseout="this.style.backgroundColor='transparent'">
+                            <input type="checkbox" id="filterQuietYard" onchange="(async () => await filterListings())()" style="width: 18px; height: 18px; cursor: pointer;">
+                            <span style="color: var(--text-primary); font-size: 0.95rem;">Тихий двор</span>
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 0.75rem; cursor: pointer; padding: 0.5rem; border-radius: 4px; transition: background-color 0.2s;" onmouseover="this.style.backgroundColor='var(--bg-tertiary)'" onmouseout="this.style.backgroundColor='transparent'">
+                            <input type="checkbox" id="filterBalcony" onchange="(async () => await filterListings())()" style="width: 18px; height: 18px; cursor: pointer;">
+                            <span style="color: var(--text-primary); font-size: 0.95rem;">Балкон</span>
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 0.75rem; cursor: pointer; padding: 0.5rem; border-radius: 4px; transition: background-color 0.2s;" onmouseover="this.style.backgroundColor='var(--bg-tertiary)'" onmouseout="this.style.backgroundColor='transparent'">
+                            <input type="checkbox" id="filterElevator" onchange="(async () => await filterListings())()" style="width: 18px; height: 18px; cursor: pointer;">
+                            <span style="color: var(--text-primary); font-size: 0.95rem;">Лифт</span>
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 0.75rem; cursor: pointer; padding: 0.5rem; border-radius: 4px; transition: background-color 0.2s;" onmouseover="this.style.backgroundColor='var(--bg-tertiary)'" onmouseout="this.style.backgroundColor='transparent'">
+                            <input type="checkbox" id="filterSmoking" onchange="(async () => await filterListings())()" style="width: 18px; height: 18px; cursor: pointer;">
+                            <span style="color: var(--text-primary); font-size: 0.95rem;">Можно курить</span>
+                        </label>
+                    </div>
+                </div>
+                <div style="margin: 2rem 0;">
+                    <h3 style="color: var(--primary-color); font-weight: 600; margin-bottom: 1rem; font-size: 1.5rem;">Карта квартир</h3>
+                    <div id="listingsMap" style="height: 500px; width: 100%; border-radius: 8px; border: 1px solid var(--border-color); box-shadow: var(--shadow-sm);"></div>
+                </div>
+                <div id="listingsContainer" class="listings-grid">
+                    <!-- Будет заполнено через JavaScript -->
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="theme.js"></script>
+    <script src="security.js"></script>
+    <script src="app.js"></script>
+    <script src="translations.js"></script>
+    <script src="navigation.js"></script>
+    <script src="moderation.js"></script>
+    <script src="notifications.js"></script>
+    <script src="push-notifications.js"></script>
+    <script src="pricing.js"></script>
+    <script src="favorites.js"></script>
+    <script src="map.js"></script>
+    <script src="errors.js"></script>
+    <script src="support-chat.js"></script>
+    <!-- Google Analytics placeholder -->
+    <script>
+      // window.dataLayer = window.dataLayer || [];
+      // function gtag(){dataLayer.push(arguments);}
+      // gtag('js', new Date());
+      // gtag('config', 'G-XXXXXXX');
+    </script>
+    <script>
+        checkAuth();
+        
+        // Загрузить все объявления и инициализировать карту
+        (async () => {
+            await displayAllListings();
+            // Инициализировать карту после загрузки объявлений и DOM
+            setTimeout(() => {
+                try {
+                    const listings = getAllListings();
+                    if (typeof initListingsMap === 'function' && document.getElementById('listingsMap')) {
+                        initListingsMap(listings);
+                    } else {
+                        console.warn('Карта не может быть инициализирована: функция или элемент не найдены');
+                    }
+                } catch (error) {
+                    console.error('Ошибка инициализации карты:', error);
+                }
+            }, 100); // Небольшая задержка для гарантии загрузки DOM
+        })();
+    </script>
+</body>
+</html>
+

@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Новость — Суточная аренда квартир</title>
+    <meta name="description" content="Детали новости о недвижимости в Беларуси">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header>
+        <!-- Навигация будет сгенерирована через navigation.js -->
+    </header>
+
+    <main>
+        <section class="news-detail-section" style="padding: 2rem 0;">
+            <div class="container">
+                <div id="newsDetail">
+                    <!-- Будет заполнено через JavaScript -->
+                </div>
+                
+                <!-- Похожие новости -->
+                <div style="margin-top: 4rem; padding-top: 3rem; border-top: 2px solid var(--border-color);">
+                    <h2 style="color: var(--primary-color); font-weight: 600; margin-bottom: 2rem;">Похожие новости</h2>
+                    <div id="relatedNews" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.5rem;">
+                        <!-- Будет заполнено через JavaScript -->
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2024 Суточная Аренда. Все права защищены.</p>
+        </div>
+    </footer>
+
+    <script src="theme.js"></script>
+    <script src="security.js"></script>
+    <script src="app.js"></script>
+    <script src="translations.js"></script>
+    <script src="navigation.js"></script>
+    <script src="news.js"></script>
+    <script src="errors.js"></script>
+    <script>
+        checkAuth();
+        
+        // Инициализация новостей
+        initNews();
+        
+        // Получаем ID новости из URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const newsId = urlParams.get('id');
+        
+        if (newsId) {
+            // Отображаем детали новости
+            displayNewsDetail(newsId, 'newsDetail');
+            
+            // Отображаем похожие новости (исключая текущую)
+            const allNews = getAllNews().filter(n => n.id !== newsId);
+            const relatedNews = allNews.slice(0, 3);
+            
+            const relatedContainer = document.getElementById('relatedNews');
+            if (relatedContainer && relatedNews.length > 0) {
+                relatedContainer.innerHTML = relatedNews.map(newsItem => {
+                    const publishedDate = new Date(newsItem.publishedAt);
+                    const daysAgo = Math.floor((Date.now() - publishedDate.getTime()) / (1000 * 60 * 60 * 24));
+                    const dateText = daysAgo === 0 ? 'Сегодня' : daysAgo === 1 ? 'Вчера' : `${daysAgo} дней назад`;
+                    
+                    return `
+                        <article class="news-card" style="background: var(--bg-primary); border-radius: 12px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.1); transition: transform 0.2s; cursor: pointer;"
+                                 onmouseover="this.style.transform='translateY(-4px)'"
+                                 onmouseout="this.style.transform='translateY(0)'"
+                                 onclick="window.location.href='news-detail.html?id=${newsItem.id}'">
+                            <div style="position: relative; width: 100%; padding-top: 56.25%; overflow: hidden; background: var(--bg-secondary);">
+                                <img src="${newsItem.image}" alt="${newsItem.title}" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover;">
+                                <div style="position: absolute; top: 0.75rem; left: 0.75rem; background: var(--primary-color); color: white; padding: 0.4rem 0.8rem; border-radius: 20px; font-size: 0.75rem; font-weight: 600;">
+                                    ${newsItem.category}
+                                </div>
+                            </div>
+                            <div style="padding: 1.25rem;">
+                                <h4 style="margin: 0 0 0.5rem 0; color: var(--text-primary); font-size: 1.1rem; font-weight: 600; line-height: 1.3;">
+                                    ${newsItem.title}
+                                </h4>
+                                <p style="margin: 0 0 0.75rem 0; color: var(--text-secondary); line-height: 1.5; font-size: 0.9rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
+                                    ${newsItem.excerpt || newsItem.content.substring(0, 100) + '...'}
+                                </p>
+                                <div style="font-size: 0.8rem; color: var(--text-secondary);">
+                                    ${dateText} • ${newsItem.views || 0} просмотров
+                                </div>
+                            </div>
+                        </article>
+                    `;
+                }).join('');
+            } else if (relatedContainer) {
+                relatedContainer.innerHTML = '<p style="text-align: center; color: var(--text-secondary);">Нет похожих новостей</p>';
+            }
+        } else {
+            document.getElementById('newsDetail').innerHTML = '<p>Новость не найдена</p>';
+        }
+    </script>
+</body>
+</html>
+

@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Добавить объявление — Суточная аренда квартир</title>
+    <meta name="description" content="Создайте объявление о посуточной аренде квартиры: загрузите фото, укажите удобства, цену и адрес. Быстрая модерация и управление бронированиями.">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Добавить объявление — Суточная аренда квартир">
+    <meta property="og:description" content="Создайте объявление о посуточной аренде квартиры: загрузите фото, укажите удобства и стоимость.">
+    <meta property="og:image" content="og-image.png">
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://api-maps.yandex.ru/2.1/?lang=ru_RU" type="text/javascript"></script>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebPage",
+      "name": "Добавить объявление",
+      "description": "Создать новое объявление для посуточной аренды квартиры.",
+      "url": "https://example.com/create-listing.html",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Суточная аренда квартир",
+        "url": "https://example.com/"
+      }
+    }
+    </script>
+</head>
+<body>
+    <header>
+        <!-- Навигация будет сгенерирована через navigation.js -->
+    </header>
+
+    <main>
+        <section class="form-section">
+            <div class="container">
+                <div class="form-card">
+                    <h2 style="color: var(--primary-color); font-weight: 700; margin-bottom: 1.5rem; font-size: 1.75rem;">Добавить объявление</h2>
+                    <form id="createListingForm">
+                        <div class="form-group">
+                            <label for="title">Название</label>
+                            <input type="text" id="title" name="title" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="virtualTourUrl">Ссылка на 360° тур (опционально)</label>
+                            <input type="url" id="virtualTourUrl" name="virtualTourUrl" placeholder="https://example.com/your-360-tour">
+                            <small style="color: var(--text-secondary); font-size: 0.85rem; display: block; margin-top: 0.25rem;">Поддерживаются публичные ссылки на 360° туры (например, Kuula, Polycam, Matterport).</small>
+                        </div>
+                        <div class="form-group">
+                            <label for="description">Описание</label>
+                            <textarea id="description" name="description" rows="5" required></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="address">Адрес</label>
+                            <input type="text" id="address" name="address" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="city">Город</label>
+                            <input type="text" id="city" name="city" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="price">Цена за сутки (BYN)</label>
+                            <input type="number" id="price" name="price" min="0" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="rooms">Количество комнат</label>
+                            <input type="number" id="rooms" name="rooms" min="1" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="area">Площадь (м²)</label>
+                            <input type="number" id="area" name="area" min="0" step="0.1" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Фотографии</label>
+                            <div id="photoDropZone" class="photo-drop-zone" tabindex="0">
+                                <p>Перетащите изображения сюда или нажмите, чтобы выбрать до 10 фото</p>
+                                <p class="photo-drop-hint">Поддерживаются форматы JPG, PNG, WebP, GIF. Первое фото будет главным в объявлении.</p>
+                            </div>
+                            <input type="file" id="photoInput" accept="image/jpeg,image/jpg,image/png,image/webp,image/gif,image/bmp,image/svg+xml,image/heic,image/heif,image/avif" multiple style="display: none;">
+                            <div class="photo-url-row">
+                                <input type="url" id="photoUrlInput" placeholder="Вставьте ссылку на изображение">
+                                <button type="button" class="btn btn-secondary" id="addPhotoUrlButton">Добавить по ссылке</button>
+                            </div>
+                            <div id="photoPreviews" class="photo-preview-grid" aria-live="polite"></div>
+                            <small class="photo-hint">Можно добавить до 10 фото. Перетащите миниатюры, чтобы поменять порядок. Первое фото будет отображаться в карточке объявления.</small>
+                        </div>
+                        <div class="form-group">
+                            <label for="maxGuests">Максимальное количество гостей</label>
+                            <input type="number" id="maxGuests" name="maxGuests" min="1" max="20" value="2" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="propertyType">Тип жилья</label>
+                            <select id="propertyType" name="propertyType" required style="width: 100%; padding: 0.75rem; border: 1px solid var(--border-color); border-radius: 6px; background: var(--bg-primary); color: var(--text-primary);">
+                                <option value="apartment">Квартира</option>
+                                <option value="studio">Студия</option>
+                                <option value="house">Дом</option>
+                                <option value="room">Комната</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label style="display: flex; align-items: center; gap: 0.75rem; cursor: pointer; padding: 0.5rem; border-radius: 4px;">
+                                <input type="checkbox" id="instantBooking" name="instantBooking" style="width: 18px; height: 18px; cursor: pointer;">
+                                <span style="color: var(--text-primary); font-size: 0.95rem; font-weight: 500;">Мгновенное бронирование (без подтверждения владельца)</span>
+                            </label>
+                        </div>
+                        <div class="form-group">
+                            <label style="font-weight: 600; color: var(--text-primary); margin-bottom: 0.75rem; display: block;">Удобства</label>
+                            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.75rem; margin-top: 0.5rem; padding: 1rem; background: var(--bg-secondary); border-radius: 8px; border: 1px solid var(--border-color);">
+                                <label style="display: flex; align-items: center; gap: 0.75rem; cursor: pointer; padding: 0.5rem; border-radius: 4px; transition: background-color 0.2s;" onmouseover="this.style.backgroundColor='var(--bg-tertiary)'" onmouseout="this.style.backgroundColor='transparent'">
+                                    <input type="checkbox" id="hasAirConditioning" name="hasAirConditioning" style="width: 18px; height: 18px; cursor: pointer;">
+                                    <span style="color: var(--text-primary); font-size: 0.95rem;">Кондиционер</span>
+                                </label>
+                                <label style="display: flex; align-items: center; gap: 0.75rem; cursor: pointer; padding: 0.5rem; border-radius: 4px; transition: background-color 0.2s;" onmouseover="this.style.backgroundColor='var(--bg-tertiary)'" onmouseout="this.style.backgroundColor='transparent'">
+                                    <input type="checkbox" id="hasDishwasher" name="hasDishwasher" style="width: 18px; height: 18px; cursor: pointer;">
+                                    <span style="color: var(--text-primary); font-size: 0.95rem;">Посудомоечная машина</span>
+                                </label>
+                                <label style="display: flex; align-items: center; gap: 0.75rem; cursor: pointer; padding: 0.5rem; border-radius: 4px; transition: background-color 0.2s;" onmouseover="this.style.backgroundColor='var(--bg-tertiary)'" onmouseout="this.style.backgroundColor='transparent'">
+                                    <input type="checkbox" id="hasParking" name="hasParking" style="width: 18px; height: 18px; cursor: pointer;">
+                                    <span style="color: var(--text-primary); font-size: 0.95rem;">Парковка</span>
+                                </label>
+                                <label style="display: flex; align-items: center; gap: 0.75rem; cursor: pointer; padding: 0.5rem; border-radius: 4px; transition: background-color 0.2s;" onmouseover="this.style.backgroundColor='var(--bg-tertiary)'" onmouseout="this.style.backgroundColor='transparent'">
+                                    <input type="checkbox" id="petsAllowed" name="petsAllowed" style="width: 18px; height: 18px; cursor: pointer;">
+                                    <span style="color: var(--text-primary); font-size: 0.95rem;">Можно с животными</span>
+                                </label>
+                                <label style="display: flex; align-items: center; gap: 0.75rem; cursor: pointer; padding: 0.5rem; border-radius: 4px; transition: background-color 0.2s;" onmouseover="this.style.backgroundColor='var(--bg-tertiary)'" onmouseout="this.style.backgroundColor='transparent'">
+                                    <input type="checkbox" id="eventsAllowed" name="eventsAllowed" style="width: 18px; height: 18px; cursor: pointer;">
+                                    <span style="color: var(--text-primary); font-size: 0.95rem;">Подходит для мероприятий</span>
+                                </label>
+                                <label style="display: flex; align-items: center; gap: 0.75rem; cursor: pointer; padding: 0.5rem; border-radius: 4px; transition: background-color 0.2s;" onmouseover="this.style.backgroundColor='var(--bg-tertiary)'" onmouseout="this.style.backgroundColor='transparent'">
+                                    <input type="checkbox" id="quietYard" name="quietYard" style="width: 18px; height: 18px; cursor: pointer;">
+                                    <span style="color: var(--text-primary); font-size: 0.95rem;">Тихий двор</span>
+                                </label>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Координаты (широта и долгота)</label>
+                            <div class="coordinates-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+                                <div>
+                                    <input type="number" id="latitude" name="latitude" step="0.000001" placeholder="Широта (например: 53.9045)" style="width: 100%; box-sizing: border-box;">
+                                </div>
+                                <div>
+                                    <input type="number" id="longitude" name="longitude" step="0.000001" placeholder="Долгота (например: 27.5615)" style="width: 100%; box-sizing: border-box;">
+                                </div>
+                            </div>
+                            <button type="button" id="geocodeButton" class="btn btn-secondary" style="margin-bottom: 1rem;">Найти координаты по адресу</button>
+                            <p style="font-size: 0.9rem; color: #666; margin-bottom: 1rem;">Или выберите точку на карте:</p>
+                            <div id="coordinatePickerMap" style="height: 400px; width: 100%; border-radius: 10px; border: 2px solid var(--border-color); margin-bottom: 1rem;"></div>
+                        </div>
+                        
+                        <div class="form-group" style="margin-top: 2rem; padding-top: 2rem; border-top: 2px solid var(--border-color);">
+                            <h3 style="color: var(--primary-color); font-weight: 600; margin-bottom: 1rem; font-size: 1.25rem;">Контактная информация</h3>
+                            <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 1.5rem;">Укажите способы связи для гостей. Можно использовать данные из профиля или указать отдельные контакты.</p>
+                            
+                            <div style="margin-bottom: 1.5rem;">
+                                <label style="display: flex; align-items: center; gap: 0.75rem; cursor: pointer; padding: 0.75rem; background: var(--bg-secondary); border-radius: 8px; border: 1px solid var(--border-color);">
+                                    <input type="checkbox" id="useProfileContacts" name="useProfileContacts" checked style="width: 18px; height: 18px; cursor: pointer;">
+                                    <span style="color: var(--text-primary); font-size: 0.95rem; font-weight: 500;">Использовать контакты из профиля</span>
+                                </label>
+                                <small style="color: var(--text-secondary); font-size: 0.85rem; display: block; margin-top: 0.5rem; margin-left: 2rem;">Если отмечено, будут использоваться ваш email и телефон из профиля</small>
+                            </div>
+                            
+                            <div id="customContactsSection" style="display: none;">
+                                <div class="form-group">
+                                    <label for="contactPhone">Телефон для связи</label>
+                                    <input type="tel" id="contactPhone" name="contactPhone" placeholder="+375291234567">
+                                    <small style="color: var(--text-secondary); font-size: 0.85rem; display: block; margin-top: 0.25rem;">Укажите телефон для связи с гостями</small>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="contactEmail">Email для связи</label>
+                                    <input type="email" id="contactEmail" name="contactEmail" placeholder="example@email.com">
+                                    <small style="color: var(--text-secondary); font-size: 0.85rem; display: block; margin-top: 0.25rem;">Email для связи с гостями</small>
+                                </div>
+                            </div>
+                            
+                            <div class="form-group" style="margin-top: 1.5rem;">
+                                <label style="font-weight: 600; color: var(--text-primary); margin-bottom: 0.75rem; display: block;">Социальные сети и мессенджеры</label>
+                                <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 1rem;">Добавьте ссылки на ваши профили в социальных сетях и мессенджерах</p>
+                                
+                                <div id="socialNetworksContainer" style="display: flex; flex-direction: column; gap: 1rem;">
+                                    <!-- Будет заполнено динамически -->
+                                </div>
+                                
+                                <button type="button" id="addSocialNetworkBtn" class="btn btn-secondary" style="margin-top: 1rem;">
+                                    + Добавить социальную сеть
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary">Создать объявление</button>
+                    </form>
+                    <div id="formError" class="error-message"></div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="theme.js"></script>
+    <script src="security.js"></script>
+    <script src="app.js"></script>
+    <script src="translations.js"></script>
+    <script src="navigation.js"></script>
+    <script src="moderation.js"></script>
+    <script src="notifications.js"></script>
+    <script src="file-upload.js"></script>
+    <script src="map.js"></script>
+    <script src="errors.js"></script>
+    <!-- Google Analytics placeholder -->
+    <script>
+      // window.dataLayer = window.dataLayer || [];
+      // function gtag(){dataLayer.push(arguments);}
+      // gtag('js', new Date());
+      // gtag('config', 'G-XXXXXXX');
+    </script>
+    <script>
+        checkAuth();
+        
+        // Инициализировать карту выбора координат
+        let coordinatePickerMap = null;
+        window.addEventListener('DOMContentLoaded', function() {
+            coordinatePickerMap = initCoordinatePickerMap();
+            initContactInfoSection();
+        });
+        
+        // Инициализация секции контактной информации
+        function initContactInfoSection() {
+            const useProfileContacts = document.getElementById('useProfileContacts');
+            const customContactsSection = document.getElementById('customContactsSection');
+            const socialNetworksContainer = document.getElementById('socialNetworksContainer');
+            const addSocialNetworkBtn = document.getElementById('addSocialNetworkBtn');
+            
+            // Делаем массив глобальным для доступа из обработчика формы
+            window.socialNetworks = window.socialNetworks || [];
+            let socialNetworks = window.socialNetworks;
+            
+            const socialNetworkTypes = [
+                { value: 'telegram', label: 'Telegram', icon: '📱', placeholder: '@username или https://t.me/username' },
+                { value: 'viber', label: 'Viber', icon: '💬', placeholder: '+375291234567 или ссылка' },
+                { value: 'whatsapp', label: 'WhatsApp', icon: '💬', placeholder: '+375291234567 или ссылка' },
+                { value: 'instagram', label: 'Instagram', icon: '📷', placeholder: '@username или ссылка' },
+                { value: 'facebook', label: 'Facebook', icon: '👥', placeholder: 'Имя пользователя или ссылка' },
+                { value: 'vk', label: 'VKontakte', icon: '🔵', placeholder: 'ID или ссылка' },
+                { value: 'email', label: 'Email', icon: '✉️', placeholder: 'example@email.com' },
+                { value: 'phone', label: 'Телефон', icon: '📞', placeholder: '+375291234567' },
+                { value: 'other', label: 'Другое', icon: '🔗', placeholder: 'Ссылка или контакт' }
+            ];
+            
+            // Переключение между контактами профиля и кастомными
+            if (useProfileContacts) {
+                useProfileContacts.addEventListener('change', function() {
+                    if (customContactsSection) {
+                        customContactsSection.style.display = this.checked ? 'none' : 'block';
+                    }
+                });
+            }
+            
+            // Добавление социальной сети
+            function addSocialNetwork(type = null, value = '') {
+                const availableTypes = socialNetworkTypes.filter(st => 
+                    !socialNetworks.some(sn => sn.type === st.value)
+                );
+                
+                if (availableTypes.length === 0 && !type) {
+                    alert('Все доступные социальные сети уже добавлены');
+                    return;
+                }
+                
+                const networkType = type || availableTypes[0].value;
+                const networkInfo = socialNetworkTypes.find(st => st.value === networkType);
+                
+                const networkId = `social-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+                socialNetworks.push({ id: networkId, type: networkType, value: value });
+                
+                renderSocialNetworks();
+            }
+            
+            // Удаление социальной сети
+            function removeSocialNetwork(id) {
+                socialNetworks = socialNetworks.filter(sn => sn.id !== id);
+                renderSocialNetworks();
+            }
+            
+            // Отрисовка списка социальных сетей
+            function renderSocialNetworks() {
+                if (!socialNetworksContainer) return;
+                
+                socialNetworksContainer.innerHTML = '';
+                
+                if (socialNetworks.length === 0) {
+                    const emptyMsg = document.createElement('p');
+                    emptyMsg.style.cssText = 'color: var(--text-secondary); font-size: 0.9rem; text-align: center; padding: 1rem;';
+                    emptyMsg.textContent = 'Социальные сети не добавлены';
+                    socialNetworksContainer.appendChild(emptyMsg);
+                } else {
+                    socialNetworks.forEach(network => {
+                        const networkInfo = socialNetworkTypes.find(st => st.value === network.type);
+                        const item = document.createElement('div');
+                        item.style.cssText = 'display: flex; gap: 1rem; align-items: flex-start; padding: 1rem; background: var(--bg-secondary); border-radius: 8px; border: 1px solid var(--border-color);';
+                        item.innerHTML = `
+                            <div style="flex: 1;">
+                                <label style="display: block; font-weight: 600; color: var(--text-primary); margin-bottom: 0.5rem;">
+                                    ${networkInfo.icon} ${networkInfo.label}
+                                </label>
+                                <input type="text" 
+                                       class="social-network-input" 
+                                       data-id="${network.id}"
+                                       value="${network.value || ''}" 
+                                       placeholder="${networkInfo.placeholder}"
+                                       style="width: 100%; padding: 0.75rem; border: 1px solid var(--border-color); border-radius: 6px; background: var(--bg-primary); color: var(--text-primary);">
+                            </div>
+                            <button type="button" 
+                                    class="btn btn-secondary" 
+                                    onclick="removeSocialNetworkById('${network.id}')"
+                                    style="padding: 0.75rem 1rem; align-self: flex-end;">
+                                Удалить
+                            </button>
+                        `;
+                        socialNetworksContainer.appendChild(item);
+                    });
+                }
+                
+                // Обновляем кнопку добавления
+                if (addSocialNetworkBtn) {
+                    const availableTypes = socialNetworkTypes.filter(st => 
+                        !socialNetworks.some(sn => sn.type === st.value)
+                    );
+                    addSocialNetworkBtn.style.display = availableTypes.length === 0 ? 'none' : 'inline-block';
+                }
+            }
+            
+            // Глобальные функции для использования в HTML
+            window.addSocialNetwork = function() {
+                const modal = document.createElement('div');
+                modal.style.cssText = 'position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 1000; display: flex; align-items: center; justify-content: center;';
+                modal.innerHTML = `
+                    <div style="background: var(--bg-primary); padding: 2rem; border-radius: 12px; max-width: 500px; width: 90%; max-height: 80vh; overflow-y: auto;">
+                        <h3 style="color: var(--primary-color); margin-bottom: 1rem;">Выберите социальную сеть</h3>
+                        <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                            ${socialNetworkTypes.filter(st => !socialNetworks.some(sn => sn.type === st.value)).map(st => `
+                                <button type="button" 
+                                        onclick="selectSocialNetworkType('${st.value}'); this.closest('div').parentElement.parentElement.remove();"
+                                        style="padding: 1rem; text-align: left; background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 8px; cursor: pointer; transition: background 0.2s;"
+                                        onmouseover="this.style.background='var(--bg-tertiary)'"
+                                        onmouseout="this.style.background='var(--bg-secondary)'">
+                                    <span style="font-size: 1.2rem; margin-right: 0.5rem;">${st.icon}</span>
+                                    <strong>${st.label}</strong>
+                                </button>
+                            `).join('')}
+                        </div>
+                        <button type="button" 
+                                onclick="this.closest('div').parentElement.remove();" 
+                                class="btn btn-secondary" 
+                                style="margin-top: 1rem; width: 100%;">
+                            Отмена
+                        </button>
+                    </div>
+                `;
+                document.body.appendChild(modal);
+            };
+            
+            window.selectSocialNetworkType = function(type) {
+                addSocialNetwork(type);
+            };
+            
+            window.removeSocialNetworkById = function(id) {
+                removeSocialNetwork(id);
+            };
+            
+            // Обновление значений при изменении
+            if (socialNetworksContainer) {
+                socialNetworksContainer.addEventListener('input', function(e) {
+                    if (e.target.classList.contains('social-network-input')) {
+                        const id = e.target.dataset.id;
+                        const network = socialNetworks.find(sn => sn.id === id);
+                        if (network) {
+                            network.value = e.target.value;
+                        }
+                    }
+                });
+            }
+            
+            if (addSocialNetworkBtn) {
+                addSocialNetworkBtn.addEventListener('click', window.addSocialNetwork);
+            }
+            
+            renderSocialNetworks();
+        }
+        
+        const MAX_PHOTOS = 10;
+        const photoState = [];
+        let draggedPhotoId = null;
+        const dropZone = document.getElementById('photoDropZone');
+        const photoInput = document.getElementById('photoInput');
+        const photoPreviews = document.getElementById('photoPreviews');
+        const photoUrlInput = document.getElementById('photoUrlInput');
+        const addPhotoUrlButton = document.getElementById('addPhotoUrlButton');
+
+        const cleanupObjectUrl = (photo) => {
+            if (photo?.type === 'file' && photo.previewUrl) {
+                URL.revokeObjectURL(photo.previewUrl);
+            }
+        };
+
+        function remainingSlots() {
+            return MAX_PHOTOS - photoState.length;
+        }
+
+        function addPhotoFile(file) {
+            try {
+                const validation = typeof validateImageFile === 'function' ? validateImageFile(file) : { valid: true };
+                if (!validation.valid) {
+                    showError('formError', validation.message);
+                    return;
+                }
+                const photo = {
+                    id: `photo-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+                    type: 'file',
+                    file,
+                    previewUrl: URL.createObjectURL(file)
+                };
+                photoState.push(photo);
+            } catch (error) {
+                console.error('Ошибка добавления файла:', error);
+                showError('formError', 'Не удалось обработать файл изображения');
+            }
+        }
+
+        function addPhotos(files) {
+            if (!files || files.length === 0) return;
+            const available = remainingSlots();
+            if (available <= 0) {
+                showError('formError', `Можно добавить максимум ${MAX_PHOTOS} фото`);
+                return;
+            }
+            Array.from(files).slice(0, available).forEach(addPhotoFile);
+            renderPhotoPreviews();
+        }
+
+        function addPhotoUrl(url) {
+            try {
+                if (remainingSlots() <= 0) {
+                    showError('formError', `Можно добавить максимум ${MAX_PHOTOS} фото`);
+                    return;
+                }
+                const trimmed = (url || '').trim();
+                if (!trimmed) return;
+                const parsed = new URL(trimmed);
+                if (!['http:', 'https:'].includes(parsed.protocol)) {
+                    showError('formError', 'Поддерживаются только ссылки HTTP/HTTPS');
+                    return;
+                }
+                photoState.push({
+                    id: `photo-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+                    type: 'url',
+                    url: trimmed,
+                    previewUrl: trimmed
+                });
+                renderPhotoPreviews();
+                if (photoUrlInput) photoUrlInput.value = '';
+            } catch (error) {
+                showError('formError', 'Введите корректную ссылку на изображение');
+            }
+        }
+
+        function removePhoto(photoId) {
+            const index = photoState.findIndex(photo => photo.id === photoId);
+            if (index !== -1) {
+                cleanupObjectUrl(photoState[index]);
+                photoState.splice(index, 1);
+                renderPhotoPreviews();
+            }
+        }
+
+        function reorderPhotos(sourceId, targetId) {
+            if (sourceId === targetId) return;
+            const sourceIndex = photoState.findIndex(photo => photo.id === sourceId);
+            const targetIndex = photoState.findIndex(photo => photo.id === targetId);
+            if (sourceIndex === -1 || targetIndex === -1) return;
+            const [moved] = photoState.splice(sourceIndex, 1);
+            photoState.splice(targetIndex, 0, moved);
+            renderPhotoPreviews();
+        }
+
+        function handlePhotoDragStart(event) {
+            draggedPhotoId = event.currentTarget.dataset.id;
+            event.dataTransfer.effectAllowed = 'move';
+            event.currentTarget.classList.add('dragging');
+        }
+
+        function handlePhotoDragOver(event) {
+            event.preventDefault();
+            if (!draggedPhotoId || event.currentTarget.dataset.id === draggedPhotoId) return;
+            event.dataTransfer.dropEffect = 'move';
+            event.currentTarget.classList.add('drag-over');
+        }
+
+        function handlePhotoDragLeave(event) {
+            event.currentTarget.classList.remove('drag-over');
+        }
+
+        function handlePhotoDrop(event) {
+            event.preventDefault();
+            const targetId = event.currentTarget.dataset.id;
+            event.currentTarget.classList.remove('drag-over');
+            if (draggedPhotoId && targetId) {
+                reorderPhotos(draggedPhotoId, targetId);
+            }
+        }
+
+        function handlePhotoDragEnd(event) {
+            event.currentTarget.classList.remove('dragging');
+            document.querySelectorAll('.photo-preview-item.drag-over').forEach(el => el.classList.remove('drag-over'));
+            draggedPhotoId = null;
+        }
+
+        function renderPhotoPreviews() {
+            if (!photoPreviews) return;
+            photoPreviews.innerHTML = '';
+
+            if (photoState.length === 0) {
+                const emptyMessage = document.createElement('div');
+                emptyMessage.className = 'photo-empty-message';
+                emptyMessage.textContent = 'Добавьте хотя бы одно фото квартиры.';
+                photoPreviews.appendChild(emptyMessage);
+                return;
+            }
+
+            photoState.forEach((photo, index) => {
+                const item = document.createElement('div');
+                item.className = 'photo-preview-item';
+                item.dataset.id = photo.id;
+                item.draggable = true;
+                item.innerHTML = `
+                    <img src="${photo.previewUrl}" alt="Фото ${index + 1}">
+                    ${index === 0 ? '<span class="photo-main-badge">Главное фото</span>' : ''}
+                    <button type="button" class="photo-remove-btn" aria-label="Удалить фото">&times;</button>
+                `;
+                item.addEventListener('dragstart', handlePhotoDragStart);
+                item.addEventListener('dragover', handlePhotoDragOver);
+                item.addEventListener('dragleave', handlePhotoDragLeave);
+                item.addEventListener('drop', handlePhotoDrop);
+                item.addEventListener('dragend', handlePhotoDragEnd);
+                item.querySelector('.photo-remove-btn').addEventListener('click', () => removePhoto(photo.id));
+                photoPreviews.appendChild(item);
+            });
+        }
+
+        if (dropZone) {
+            dropZone.addEventListener('click', () => photoInput?.click());
+            dropZone.addEventListener('keydown', (event) => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    photoInput?.click();
+                }
+            });
+            dropZone.addEventListener('dragover', (event) => {
+                event.preventDefault();
+                dropZone.classList.add('drag-over');
+            });
+            dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
+            dropZone.addEventListener('drop', (event) => {
+                event.preventDefault();
+                dropZone.classList.remove('drag-over');
+                if (event.dataTransfer?.files) {
+                    addPhotos(event.dataTransfer.files);
+                }
+            });
+        }
+
+        photoInput?.addEventListener('change', (event) => {
+            addPhotos(event.target.files);
+            photoInput.value = '';
+        });
+
+        addPhotoUrlButton?.addEventListener('click', () => addPhotoUrl(photoUrlInput?.value || ''));
+        photoUrlInput?.addEventListener('keypress', (event) => {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                addPhotoUrl(photoUrlInput.value);
+            }
+        });
+
+        renderPhotoPreviews();
+
+        document.getElementById('createListingForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            try {
+                if (photoState.length === 0) {
+                    showError('formError', 'Добавьте хотя бы одно фото квартиры');
+                    return;
+                }
+
+                // Дополнительная валидация полей
+                const titleVal = (document.getElementById('title').value || '').trim();
+                const descVal = (document.getElementById('description').value || '').trim();
+                const addressVal = (document.getElementById('address').value || '').trim();
+                const cityVal = (document.getElementById('city').value || '').trim();
+                const priceVal = parseFloat(document.getElementById('price').value);
+                const roomsVal = parseInt(document.getElementById('rooms').value);
+                const areaVal = parseFloat(document.getElementById('area').value);
+                if (!titleVal || titleVal.length < 3) { showError('formError', 'Введите корректное название (минимум 3 символа)'); return; }
+                if (!descVal || descVal.length < 10) { showError('formError', 'Введите более подробное описание (минимум 10 символов)'); return; }
+                if (!addressVal || !cityVal) { showError('formError', 'Укажите адрес и город'); return; }
+                if (!(priceVal > 0 && priceVal <= 100000)) { showError('formError', 'Цена должна быть положительной и разумной'); return; }
+                if (!(roomsVal >= 1 && roomsVal <= 50)) { showError('formError', 'Количество комнат должно быть от 1 до 50'); return; }
+                if (!(areaVal > 0 && areaVal <= 1000)) { showError('formError', 'Площадь должна быть положительной'); return; }
+
+                const submitBtn = e.target.querySelector('button[type="submit"]');
+                const originalText = submitBtn?.textContent;
+                if (submitBtn) {
+                    submitBtn.disabled = true;
+                    submitBtn.textContent = 'Сохранение...';
+                }
+
+                const fileEntries = photoState
+                    .map((photo, index) => ({ ...photo, index }))
+                    .filter(photo => photo.type === 'file');
+
+                if (fileEntries.length > 0 && typeof uploadMultipleImages !== 'function') {
+                    showError('formError', 'Загрузка изображений недоступна. Проверьте подключение file-upload.js');
+                    if (submitBtn) {
+                        submitBtn.disabled = false;
+                        submitBtn.textContent = originalText;
+                    }
+                    return;
+                }
+
+                let uploadResults = [];
+                if (fileEntries.length > 0) {
+                    uploadResults = await uploadMultipleImages(fileEntries.map(photo => photo.file));
+                    const failed = uploadResults.find(result => !result.success);
+                    if (failed) {
+                        showError('formError', failed.message || 'Ошибка загрузки изображения');
+                        if (submitBtn) {
+                            submitBtn.disabled = false;
+                            submitBtn.textContent = originalText;
+                        }
+                        return;
+                    }
+                    fileEntries.forEach((entry, idx) => {
+                        entry.uploadedUrl = uploadResults[idx].url;
+                    });
+                }
+
+                const gallery = photoState.map(photo => {
+                    if (photo.type === 'file') {
+                        const uploaded = fileEntries.find(entry => entry.id === photo.id);
+                        return uploaded?.uploadedUrl || '';
+                    }
+                    return photo.url;
+                }).filter(Boolean);
+
+                if (gallery.length === 0) {
+                    showError('formError', 'Не удалось подготовить изображения. Попробуйте снова.');
+                    if (submitBtn) {
+                        submitBtn.disabled = false;
+                        submitBtn.textContent = originalText;
+                    }
+                    return;
+                }
+
+                // Сбор контактной информации
+                const useProfileContacts = document.getElementById('useProfileContacts')?.checked !== false;
+                const user = getCurrentUser();
+                let contactInfo = {
+                    useProfileContacts: useProfileContacts,
+                    phone: useProfileContacts ? (user?.phone || '') : (document.getElementById('contactPhone')?.value || ''),
+                    email: useProfileContacts ? (user?.email || '') : (document.getElementById('contactEmail')?.value || ''),
+                    socialNetworks: []
+                };
+                
+                // Сбор социальных сетей
+                const socialInputs = document.querySelectorAll('.social-network-input');
+                socialInputs.forEach(input => {
+                    const value = input.value.trim();
+                    if (value) {
+                        // Используем глобальный массив socialNetworks
+                        const network = (window.socialNetworks || []).find(sn => sn.id === input.dataset.id);
+                        if (network && network.type) {
+                            contactInfo.socialNetworks.push({
+                                type: network.type,
+                                value: value
+                            });
+                        }
+                    }
+                });
+
+                const listing = {
+                    title: document.getElementById('title').value,
+                    description: document.getElementById('description').value,
+                    address: document.getElementById('address').value,
+                    city: document.getElementById('city').value,
+                    price: parseFloat(document.getElementById('price').value),
+                    rooms: parseInt(document.getElementById('rooms').value),
+                    area: parseFloat(document.getElementById('area').value),
+                    maxGuests: parseInt(document.getElementById('maxGuests').value) || 2,
+                    propertyType: document.getElementById('propertyType').value,
+                    instantBooking: document.getElementById('instantBooking').checked,
+                    gallery,
+                    image: gallery[0] || 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="400" height="300"%3E%3Crect width="100%25" height="100%25" fill="%23e5e7eb"/%3E%3Ctext x="50%25" y="50%25" font-family="Arial, sans-serif" font-size="18" fill="%23999" text-anchor="middle" dy=".3em"%3E%D0%9A%D0%B2%D0%B0%D1%80%D1%82%D0%B8%D1%80%D0%B0%3C/text%3E%3C/svg%3E',
+                    virtualTourUrl: document.getElementById('virtualTourUrl')?.value || '',
+                    latitude: document.getElementById('latitude').value ? parseFloat(document.getElementById('latitude').value) : null,
+                    longitude: document.getElementById('longitude').value ? parseFloat(document.getElementById('longitude').value) : null,
+                    hasAirConditioning: document.getElementById('hasAirConditioning').checked,
+                    hasDishwasher: document.getElementById('hasDishwasher').checked,
+                    hasParking: document.getElementById('hasParking').checked,
+                    petsAllowed: document.getElementById('petsAllowed').checked,
+                    eventsAllowed: document.getElementById('eventsAllowed').checked,
+                    quietYard: document.getElementById('quietYard').checked,
+                    contactInfo: contactInfo
+                };
+
+                if (createListing(listing)) {
+                    if (typeof showNotification === 'function') {
+                        showNotification('Успех', 'Объявление успешно создано и отправлено на модерацию', 'success');
+                    }
+                    setTimeout(() => {
+                        window.location.href = 'dashboard.html';
+                    }, 1000);
+                } else {
+                    showError('formError', 'Ошибка при создании объявления');
+                    if (submitBtn) {
+                        submitBtn.disabled = false;
+                        submitBtn.textContent = originalText;
+                    }
+                }
+
+                photoState.forEach(cleanupObjectUrl);
+            } catch (error) {
+                console.error('Ошибка создания объявления:', error);
+                showError('formError', 'Произошла ошибка при создании объявления. Попробуйте позже.');
+                const submitBtn = e.target.querySelector('button[type="submit"]');
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = 'Создать объявление';
+                }
+            }
+        });
+    </script>
+</body>
+</html>
+

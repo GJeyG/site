@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Регистрация — Суточная аренда</title>
+    <meta name="description" content="Создайте аккаунт, чтобы размещать объявления и бронировать квартиры посуточно.">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Регистрация — Суточная аренда">
+    <meta property="og:description" content="Регистрация владельцев и гостей для сервиса посуточной аренды квартир.">
+    <meta property="og:image" content="og-image.png">
+    <link rel="stylesheet" href="styles.css">
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebPage",
+      "name": "Регистрация пользователя",
+      "description": "Форма регистрации для сервиса посуточной аренды квартир.",
+      "url": "https://example.com/register.html",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Суточная аренда квартир",
+        "url": "https://example.com/"
+      }
+    }
+    </script>
+</head>
+<body>
+    <header>
+        <!-- Навигация будет сгенерирована через navigation.js -->
+    </header>
+
+    <main>
+        <section class="auth-section">
+            <div class="container">
+                <div class="auth-card">
+                    <h2>Регистрация</h2>
+                    <form id="registerForm">
+                        <div class="form-group">
+                            <label for="name">Имя</label>
+                            <input type="text" id="name" name="name" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="email">Email</label>
+                            <input type="email" id="email" name="email" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="phone">Телефон</label>
+                            <div class="phone-input-group">
+                                <select id="countryCode" name="countryCode" required>
+                                    <option value="+375">🇧🇾 Беларусь +375</option>
+                                    <option value="+7">🇷🇺 Россия +7</option>
+                                    <option value="+380">🇺🇦 Украина +380</option>
+                                    <option value="+48">🇵🇱 Польша +48</option>
+                                    <option value="+370">🇱🇹 Литва +370</option>
+                                    <option value="+371">🇱🇻 Латвия +371</option>
+                                </select>
+                                <input type="tel" id="phone" name="phone" placeholder="291234567" required pattern="[0-9]{9,12}" title="Введите номер телефона без кода страны (9-12 цифр)">
+                            </div>
+                            <small class="phone-hint">Введите номер без кода страны (например: 291234567)</small>
+                        </div>
+                        <div class="form-group">
+                            <label for="password">Пароль</label>
+                            <input type="password" id="password" name="password" required minlength="8" pattern="^(?=.*[A-Za-zА-Яа-я])(?=.*\d).{8,}$" title="Пароль должен содержать минимум 8 символов, включая буквы и цифры">
+                            <small style="color: var(--text-secondary); font-size: 0.85rem; display: block; margin-top: 0.25rem;">Минимум 8 символов, включая буквы и цифры</small>
+                        </div>
+                        <div class="form-group">
+                            <label for="confirmPassword">Подтвердите пароль</label>
+                            <input type="password" id="confirmPassword" name="confirmPassword" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Зарегистрироваться</button>
+                    </form>
+                    <p class="auth-link">Уже есть аккаунт? <a href="login.html">Войти</a></p>
+                    <div id="registerError" class="error-message"></div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="theme.js"></script>
+    <script src="security.js"></script>
+    <script src="app.js"></script>
+    <script src="translations.js"></script>
+    <script src="navigation.js"></script>
+    <script src="notifications.js"></script>
+    <script src="verification.js"></script>
+    <script src="errors.js"></script>
+    <!-- Google Analytics placeholder -->
+    <script>
+      // window.dataLayer = window.dataLayer || [];
+      // function gtag(){dataLayer.push(arguments);}
+      // gtag('js', new Date());
+      // gtag('config', 'G-XXXXXXX');
+    </script>
+    <script>
+        document.getElementById('registerForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const name = document.getElementById('name').value;
+            const email = document.getElementById('email').value;
+            const countryCode = document.getElementById('countryCode').value;
+            const phone = document.getElementById('phone').value;
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+
+            // Валидация email
+            if (typeof validateEmail === 'function' && !validateEmail(email)) {
+                showError('registerError', 'Введите корректный email');
+                return;
+            }
+
+            // Валидация пароля
+            if (password !== confirmPassword) {
+                showError('registerError', 'Пароли не совпадают');
+                return;
+            }
+
+            // Валидация пароля через функцию безопасности
+            if (typeof validatePassword === 'function') {
+                const passwordValidation = validatePassword(password);
+                if (!passwordValidation.valid) {
+                    showError('registerError', passwordValidation.message);
+                    return;
+                }
+            } else if (password.length < 8) {
+                showError('registerError', 'Пароль должен содержать минимум 8 символов');
+                return;
+            }
+
+            // Валидация телефона
+            const phonePattern = /^[0-9]{9,12}$/;
+            if (!phonePattern.test(phone)) {
+                showError('registerError', 'Некорректный номер телефона. Введите 9-12 цифр без пробелов и дефисов.');
+                return;
+            }
+
+            // Формирование полного номера телефона
+            const fullPhone = countryCode + phone;
+
+            // Показываем индикатор загрузки
+            const submitBtn = e.target.querySelector('button[type="submit"]');
+            const originalText = submitBtn.textContent;
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Регистрация...';
+
+            try {
+                const result = await registerUser(name, email, fullPhone, password);
+                if (result.success) {
+                    if (typeof showNotification === 'function') {
+                        showNotification('Успех', 'Регистрация выполнена успешно!', 'success');
+                    }
+                    setTimeout(() => {
+                        window.location.href = 'dashboard.html';
+                    }, 1000);
+                } else {
+                    showError('registerError', result.message);
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = originalText;
+                }
+            } catch (error) {
+                console.error('Ошибка регистрации:', error);
+                showError('registerError', 'Произошла ошибка при регистрации. Попробуйте позже.');
+                submitBtn.disabled = false;
+                submitBtn.textContent = originalText;
+            }
+        });
+    </script>
+</body>
+</html>
+

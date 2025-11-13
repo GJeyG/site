@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Редактировать объявление — Суточная аренда квартир</title>
+    <meta name="description" content="Обновите информацию об объявлении: фото, описание, удобства и цены. Управляйте своим предложением посуточной аренды.">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Редактировать объявление — Суточная аренда квартир">
+    <meta property="og:description" content="Обновите детали объявления и управляйте условиями посуточной аренды.">
+    <meta property="og:image" content="og-image.png">
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://api-maps.yandex.ru/2.1/?lang=ru_RU" type="text/javascript"></script>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebPage",
+      "name": "Редактирование объявления",
+      "description": "Редактирование данных об объявлении посуточной аренды квартиры.",
+      "url": "https://example.com/edit-listing.html",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Суточная аренда квартир",
+        "url": "https://example.com/"
+      }
+    }
+    </script>
+</head>
+<body>
+    <header>
+        <!-- Навигация будет сгенерирована через navigation.js -->
+    </header>
+
+    <main>
+        <section class="form-section">
+            <div class="container">
+                <div class="form-card">
+                    <h2 style="color: var(--primary-color); font-weight: 700; margin-bottom: 1.5rem; font-size: 1.75rem;">Редактировать объявление</h2>
+                    <form id="editListingForm">
+                        <div class="form-group">
+                            <label for="title">Название</label>
+                            <input type="text" id="title" name="title" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="description">Описание</label>
+                            <textarea id="description" name="description" rows="5" required></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="address">Адрес</label>
+                            <input type="text" id="address" name="address" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="city">Город</label>
+                            <input type="text" id="city" name="city" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="price">Цена за сутки (BYN)</label>
+                            <input type="number" id="price" name="price" min="0" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="rooms">Количество комнат</label>
+                            <input type="number" id="rooms" name="rooms" min="1" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="area">Площадь (м²)</label>
+                            <input type="number" id="area" name="area" min="0" step="0.1" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="image">URL изображения</label>
+                            <input type="url" id="image" name="image" placeholder="https://example.com/image.jpg">
+                        </div>
+                        <div class="form-group">
+                            <label style="font-weight: 600; color: var(--text-primary); margin-bottom: 0.75rem; display: block;">Удобства</label>
+                            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.75rem; margin-top: 0.5rem; padding: 1rem; background: var(--bg-secondary); border-radius: 8px; border: 1px solid var(--border-color);">
+                                <label style="display: flex; align-items: center; gap: 0.75rem; cursor: pointer; padding: 0.5rem; border-radius: 4px; transition: background-color 0.2s;" onmouseover="this.style.backgroundColor='var(--bg-tertiary)'" onmouseout="this.style.backgroundColor='transparent'">
+                                    <input type="checkbox" id="hasAirConditioning" name="hasAirConditioning" style="width: 18px; height: 18px; cursor: pointer;">
+                                    <span style="color: var(--text-primary); font-size: 0.95rem;">Кондиционер</span>
+                                </label>
+                                <label style="display: flex; align-items: center; gap: 0.75rem; cursor: pointer; padding: 0.5rem; border-radius: 4px; transition: background-color 0.2s;" onmouseover="this.style.backgroundColor='var(--bg-tertiary)'" onmouseout="this.style.backgroundColor='transparent'">
+                                    <input type="checkbox" id="hasDishwasher" name="hasDishwasher" style="width: 18px; height: 18px; cursor: pointer;">
+                                    <span style="color: var(--text-primary); font-size: 0.95rem;">Посудомоечная машина</span>
+                                </label>
+                                <label style="display: flex; align-items: center; gap: 0.75rem; cursor: pointer; padding: 0.5rem; border-radius: 4px; transition: background-color 0.2s;" onmouseover="this.style.backgroundColor='var(--bg-tertiary)'" onmouseout="this.style.backgroundColor='transparent'">
+                                    <input type="checkbox" id="hasParking" name="hasParking" style="width: 18px; height: 18px; cursor: pointer;">
+                                    <span style="color: var(--text-primary); font-size: 0.95rem;">Парковка</span>
+                                </label>
+                                <label style="display: flex; align-items: center; gap: 0.75rem; cursor: pointer; padding: 0.5rem; border-radius: 4px; transition: background-color 0.2s;" onmouseover="this.style.backgroundColor='var(--bg-tertiary)'" onmouseout="this.style.backgroundColor='transparent'">
+                                    <input type="checkbox" id="petsAllowed" name="petsAllowed" style="width: 18px; height: 18px; cursor: pointer;">
+                                    <span style="color: var(--text-primary); font-size: 0.95rem;">Можно с животными</span>
+                                </label>
+                                <label style="display: flex; align-items: center; gap: 0.75rem; cursor: pointer; padding: 0.5rem; border-radius: 4px; transition: background-color 0.2s;" onmouseover="this.style.backgroundColor='var(--bg-tertiary)'" onmouseout="this.style.backgroundColor='transparent'">
+                                    <input type="checkbox" id="eventsAllowed" name="eventsAllowed" style="width: 18px; height: 18px; cursor: pointer;">
+                                    <span style="color: var(--text-primary); font-size: 0.95rem;">Подходит для мероприятий</span>
+                                </label>
+                                <label style="display: flex; align-items: center; gap: 0.75rem; cursor: pointer; padding: 0.5rem; border-radius: 4px; transition: background-color 0.2s;" onmouseover="this.style.backgroundColor='var(--bg-tertiary)'" onmouseout="this.style.backgroundColor='transparent'">
+                                    <input type="checkbox" id="quietYard" name="quietYard" style="width: 18px; height: 18px; cursor: pointer;">
+                                    <span style="color: var(--text-primary); font-size: 0.95rem;">Тихий двор</span>
+                                </label>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Координаты (широта и долгота)</label>
+                            <div class="coordinates-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+                                <div>
+                                    <input type="number" id="latitude" name="latitude" step="0.000001" placeholder="Широта (например: 53.9045)" style="width: 100%; box-sizing: border-box;">
+                                </div>
+                                <div>
+                                    <input type="number" id="longitude" name="longitude" step="0.000001" placeholder="Долгота (например: 27.5615)" style="width: 100%; box-sizing: border-box;">
+                                </div>
+                            </div>
+                            <button type="button" id="geocodeButton" class="btn btn-secondary" style="margin-bottom: 1rem;">Найти координаты по адресу</button>
+                            <p style="font-size: 0.9rem; color: #666; margin-bottom: 1rem;">Или выберите точку на карте:</p>
+                            <div id="coordinatePickerMap" style="height: 400px; width: 100%; border-radius: 10px; border: 2px solid var(--border-color); margin-bottom: 1rem;"></div>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Сохранить изменения</button>
+                    </form>
+                    <div id="formError" class="error-message"></div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="theme.js"></script>
+    <script src="security.js"></script>
+    <script src="app.js"></script>
+    <script src="translations.js"></script>
+    <script src="navigation.js"></script>
+    <script src="moderation.js"></script>
+    <script src="notifications.js"></script>
+    <script src="map.js"></script>
+    <script src="errors.js"></script>
+    <!-- Google Analytics placeholder -->
+    <script>
+      // window.dataLayer = window.dataLayer || [];
+      // function gtag(){dataLayer.push(arguments);}
+      // gtag('js', new Date());
+      // gtag('config', 'G-XXXXXXX');
+    </script>
+    <script>
+        checkAuth();
+        
+        // Загрузить данные объявления для редактирования
+        const urlParams = new URLSearchParams(window.location.search);
+        const listingId = urlParams.get('id');
+        
+        // Инициализировать карту выбора координат
+        let coordinatePickerMap = null;
+        window.addEventListener('DOMContentLoaded', function() {
+        if (listingId) {
+                loadListingForEdit(listingId);
+                // Инициализировать карту после загрузки данных
+                setTimeout(() => {
+                    coordinatePickerMap = initCoordinatePickerMap();
+                }, 200);
+        } else {
+                coordinatePickerMap = initCoordinatePickerMap();
+            }
+        });
+        
+        if (!listingId) {
+            window.location.href = 'dashboard.html';
+        }
+
+        document.getElementById('editListingForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const listing = {
+                title: document.getElementById('title').value,
+                description: document.getElementById('description').value,
+                address: document.getElementById('address').value,
+                city: document.getElementById('city').value,
+                price: parseFloat(document.getElementById('price').value),
+                rooms: parseInt(document.getElementById('rooms').value),
+                area: parseFloat(document.getElementById('area').value),
+                image: document.getElementById('image').value || 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="400" height="300"%3E%3Crect width="100%25" height="100%25" fill="%23e5e7eb"/%3E%3Ctext x="50%25" y="50%25" font-family="Arial, sans-serif" font-size="18" fill="%23999" text-anchor="middle" dy=".3em"%3E%D0%9A%D0%B2%D0%B0%D1%80%D1%82%D0%B8%D1%80%D0%B0%3C/text%3E%3C/svg%3E',
+                latitude: document.getElementById('latitude').value ? parseFloat(document.getElementById('latitude').value) : null,
+                longitude: document.getElementById('longitude').value ? parseFloat(document.getElementById('longitude').value) : null,
+                hasAirConditioning: document.getElementById('hasAirConditioning').checked,
+                hasDishwasher: document.getElementById('hasDishwasher').checked,
+                hasParking: document.getElementById('hasParking').checked,
+                petsAllowed: document.getElementById('petsAllowed').checked,
+                eventsAllowed: document.getElementById('eventsAllowed').checked,
+                quietYard: document.getElementById('quietYard').checked
+            };
+
+            if (updateListing(listingId, listing)) {
+                window.location.href = 'dashboard.html';
+            } else {
+                showError('formError', 'Ошибка при обновлении объявления');
+            }
+        });
+    </script>
+</body>
+</html>
+

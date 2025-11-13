@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Вход в аккаунт — Суточная аренда</title>
+    <meta name="description" content="Войдите в аккаунт, чтобы управлять бронированиями и объявлениями посуточной аренды.">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Вход в аккаунт — Суточная аренда">
+    <meta property="og:description" content="Авторизация для управления бронированиями и объявлениями посуточной аренды.">
+    <meta property="og:image" content="og-image.png">
+    <link rel="stylesheet" href="styles.css">
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebPage",
+      "name": "Вход в аккаунт",
+      "description": "Форма входа для пользователей сервиса посуточной аренды.",
+      "url": "https://example.com/login.html",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Суточная аренда квартир",
+        "url": "https://example.com/"
+      }
+    }
+    </script>
+</head>
+<body>
+    <header>
+        <!-- Навигация будет сгенерирована через navigation.js -->
+    </header>
+
+    <main>
+        <section class="auth-section">
+            <div class="container">
+                <div class="auth-card">
+                    <h2>Вход</h2>
+                    <form id="loginForm">
+                        <div class="form-group">
+                            <label for="email">Email</label>
+                            <input type="email" id="email" name="email" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="password">Пароль</label>
+                            <input type="password" id="password" name="password" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Войти</button>
+                    </form>
+                    <p class="auth-link">Нет аккаунта? <a href="register.html">Зарегистрироваться</a></p>
+                    <div id="loginError" class="error-message"></div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2024 Суточная Аренда. Все права защищены.</p>
+        </div>
+    </footer>
+
+    <script src="theme.js"></script>
+    <script src="security.js"></script>
+    <script src="app.js"></script>
+    <script src="translations.js"></script>
+    <script src="navigation.js"></script>
+    <script src="notifications.js"></script>
+    <script src="errors.js"></script>
+    <!-- Google Analytics placeholder -->
+    <script>
+      // window.dataLayer = window.dataLayer || [];
+      // function gtag(){dataLayer.push(arguments);}
+      // gtag('js', new Date());
+      // gtag('config', 'G-XXXXXXX');
+    </script>
+    <script>
+        document.getElementById('loginForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+
+            // Базовая валидация полей
+            if (typeof validateEmail === 'function' && !validateEmail(email)) {
+                showError('loginError', 'Введите корректный email');
+                return;
+            }
+            if (typeof validatePassword === 'function') {
+                const vp = validatePassword(password);
+                if (!vp.valid) {
+                    showError('loginError', vp.message);
+                    return;
+                }
+            } else if (!password || password.length < 8) {
+                showError('loginError', 'Пароль должен содержать минимум 8 символов');
+                return;
+            }
+
+            // Показываем индикатор загрузки
+            const submitBtn = e.target.querySelector('button[type="submit"]');
+            const originalText = submitBtn.textContent;
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Вход...';
+
+            try {
+                const result = await loginUser(email, password);
+                if (result.success) {
+                    // Обновляем навигацию сразу после входа
+                    if (typeof initNavigation === 'function') {
+                        initNavigation();
+                    }
+                    showNotification('Успех', 'Вход выполнен успешно!', 'success');
+                    setTimeout(() => {
+                        window.location.href = 'dashboard.html';
+                    }, 500);
+                } else {
+                    showError('loginError', result.message);
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = originalText;
+                }
+            } catch (error) {
+                console.error('Ошибка входа:', error);
+                showError('loginError', 'Произошла ошибка при входе. Попробуйте позже.');
+                submitBtn.disabled = false;
+                submitBtn.textContent = originalText;
+            }
+        });
+    </script>
+</body>
+</html>
+

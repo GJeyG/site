@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Сообщения — Связь с гостями и владельцами</title>
+    <meta name="description" content="Общайтесь с гостями и владельцами квартир для посуточной аренды в защищённом чате.">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Сообщения — Связь с гостями и владельцами">
+    <meta property="og:description" content="Общайтесь с пользователями сервиса посуточной аренды квартир.">
+    <meta property="og:image" content="og-image.png">
+    <link rel="stylesheet" href="styles.css">
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebPage",
+      "name": "Сообщения",
+      "description": "Встроенный чат для общения между владельцами и гостями.",
+      "url": "https://example.com/messages.html",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Суточная аренда квартир",
+        "url": "https://example.com/"
+      }
+    }
+    </script>
+</head>
+<body>
+    <header>
+        <!-- Навигация будет сгенерирована через navigation.js -->
+    </header>
+
+    <main>
+        <section class="messages-section">
+            <div class="container">
+                <h2 style="color: var(--primary-color); font-weight: 700; margin-bottom: 2rem; font-size: 2rem;">Сообщения</h2>
+                <div class="messages-container">
+                    <div class="conversations-list">
+                        <h3 style="color: var(--primary-color); font-weight: 600; margin-bottom: 1rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border-color); font-size: 1.1rem;">Диалоги</h3>
+                        <div id="conversationsList">
+                            <!-- Будет заполнено через JavaScript -->
+                        </div>
+                    </div>
+                    <div class="messages-area">
+                        <div id="noConversation" class="no-conversation">
+                            <p>Выберите диалог для просмотра сообщений</p>
+                        </div>
+                        <div id="conversationView" style="display: none;">
+                            <div class="conversation-header">
+                                <h3 id="conversationUserName"></h3>
+                            </div>
+                            <div id="messagesList" class="messages-list">
+                                <!-- Будет заполнено через JavaScript -->
+                            </div>
+                            <div class="message-input-area">
+                                <input type="text" id="messageInput" placeholder="Введите сообщение...">
+                                <button onclick="sendMessage()" class="btn btn-primary">Отправить</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="theme.js"></script>
+    <script src="security.js"></script>
+    <script src="app.js"></script>
+    <script src="translations.js"></script>
+    <script src="navigation.js"></script>
+    <script src="notifications.js"></script>
+    <script src="errors.js"></script>
+    <!-- Google Analytics placeholder -->
+    <script>
+      // window.dataLayer = window.dataLayer || [];
+      // function gtag(){dataLayer.push(arguments);}
+      // gtag('js', new Date());
+      // gtag('config', 'G-XXXXXXX');
+    </script>
+    <script>
+        checkAuth();
+        loadConversations();
+        
+        let currentConversationId = null;
+        
+        // Обработка открытия диалога из URL
+        window.addEventListener('DOMContentLoaded', function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const userId = urlParams.get('userId');
+            if (userId) {
+                const users = JSON.parse(localStorage.getItem('users'));
+                const targetUser = users.find(u => u.id === userId);
+                if (targetUser) {
+                    openConversation(userId, targetUser.name);
+                }
+            }
+        });
+        
+        function openConversation(userId, userName, clickedElement) {
+            currentConversationId = userId;
+            document.getElementById('noConversation').style.display = 'none';
+            document.getElementById('conversationView').style.display = 'block';
+            document.getElementById('conversationUserName').textContent = userName;
+            loadMessages(userId);
+            
+            // Подсветить активный диалог
+            document.querySelectorAll('.conversation-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            if (clickedElement) {
+                clickedElement.closest('.conversation-item')?.classList.add('active');
+            }
+        }
+        
+        // Сделать функцию глобальной для использования из других страниц
+        window.openConversation = openConversation;
+        
+        function sendMessage() {
+            const messageText = document.getElementById('messageInput').value.trim();
+            if (messageText && currentConversationId) {
+                addMessage(currentConversationId, messageText);
+                document.getElementById('messageInput').value = '';
+                loadMessages(currentConversationId);
+                loadConversations();
+            }
+        }
+        
+        document.getElementById('messageInput')?.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+    </script>
+</body>
+</html>
+
